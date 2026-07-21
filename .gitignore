@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production builds
+client/build/
+build/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+data.env
+server/data.env
+client/.env
+server/.env
+
+# Runtime uploads/private files
+server/private/uploads/originals/*
+!server/private/uploads/originals/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System/editor files
+.DS_Store
+.vscode/
+.idea/

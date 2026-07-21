@@ -1,30 +1,53 @@
 .cardReaction{
-    background-color:  #fcfcfc;
+    background: linear-gradient(180deg, #fff, #fbfcfd);
     width: 100%;
-    padding: 20px ;
+    padding: 1rem 1.25rem;
     position: relative;
-
-    margin: 0px;
+    margin: 0;
+    border-top: 1px solid rgba(16, 33, 45, 0.08);
 }
+
 .cardBody{
     display: flex;
     justify-content: space-between;
     flex-direction: row;
+    align-items: center;
 }
-.main{
-    border-right: 1px solid black;
-}
-.reaction{
-    margin: 5px;
-}
-.button{
-    border: transparent;
-    background-color: white;
-}
-.icon:hover{
-transition: cubic-bezier(0.075, 0.82, 0.165, 1);
-transition: 0.5s ease;
-transform:scale(1.2);
-color: rgb(240, 0, 0);
 
+.main{
+    padding-right: 1rem;
+    border-right: 1px solid rgba(16, 33, 45, 0.12);
+}
+
+.main:last-child{
+    border-right: 0;
+    padding-right: 0;
+}
+
+.reaction{
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background-color: #f3f5f7;
+}
+
+.icon{
+    color: #10212d;
+}
+
+.icon:hover{
+    transition: color 0.25s ease, transform 0.25s ease;
+    transform:scale(1.08);
+    color: rgb(201, 59, 59);
 }

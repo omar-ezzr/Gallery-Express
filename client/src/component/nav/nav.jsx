@@ -1,45 +1,36 @@
 import { useCookies } from 'react-cookie';
-import { Link } from 'react-router-dom'
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import style from './nav.module.css';
 
-export function  Nav(){
-    const[cookies,setCookies]=useCookies("token")
-    const navigate = useNavigate()
+export function Nav() {
+    const [cookies, setCookies] = useCookies("token");
+    const navigate = useNavigate();
 
-const removeCookies = ()=>{
-    setCookies("token",'')
-    window.localStorage.removeItem("userID")
-    window.location.reload(false)
-     navigate("/")
-}
-const nav =[style.Nav ,'data-bs-theme="dark float-right'].join(' ')
+    const removeCookies = () => {
+        setCookies("token", '');
+        window.localStorage.removeItem("userID");
+        navigate("/");
+    };
 
-return(
-    <div className={style.Homenavbar}>
-    <nav className={nav}>
-    <ul >
-        <li> <Link to="/"><a className={style.btn}>HOME</a></Link></li>
-        {
-              cookies.token
-            ? <li><a className={style.btn} onClick={removeCookies}>Logout</a></li>
-            :(
-                <> 
-            <Link to="/Register">
-        <li><a className={style.btn}>Sing Up</a></li>  
-        
-         </Link>
-            <Link to="/login">
-        <li><a className={style.btn}>Sing In</a></li> 
-        </Link>
-        </>
-        
-        )
-        
-
-        }
-    </ul>
-    </nav>
-</div>
-)
+    return (
+        <div className={style.Homenavbar}>
+            <Link className={style.brand} to="/">Atlas Gallery</Link>
+            <nav className={style.Nav}>
+                <ul>
+                    <li><Link className={style.btn} to="/">Home</Link></li>
+                    {cookies.token ? (
+                        <>
+                            <li><Link className={style.btn} to="/boards">Boards</Link></li>
+                            <li><button type="button" className={style.btn} onClick={removeCookies}>Logout</button></li>
+                        </>
+                    ) : (
+                        <>
+                            <li><Link className={style.btn} to="/Register">Sign Up</Link></li>
+                            <li><Link className={style.btn} to="/Login">Sign In</Link></li>
+                        </>
+                    )}
+                </ul>
+            </nav>
+        </div>
+    );
 }

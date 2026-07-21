@@ -1,44 +1,162 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:wght@600;700&display=swap');
+
 *{
   margin: 0;
   padding: 0;
-  font-family:'roboto' sans-serif;
+  box-sizing: border-box;
 }
+
 .Homecontainer{
   width: 100%;
-  height: 100vh;
-  background-image:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)), url();
+  min-height: 100vh;
   background-position: center;
   background-size: cover;
-  padding-left: 8%;
-  padding-right:8%;
-  box-sizing: border-box;
-
+  padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 2rem;
+  font-family: "DM Sans", sans-serif;
 }
 
 .Homerow{
   display: flex;
-  height: 88%;
+  min-height: calc(100vh - 92px);
   align-items: center;
 }
+
+.heroPanel{
+  max-width: 760px;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 28px;
+  backdrop-filter: blur(8px);
+  background: linear-gradient(135deg, rgba(11,16,23,0.6), rgba(15,33,45,0.26));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+}
+
+.heroEyebrow{
+  margin-bottom: 0.8rem;
+  color: #f8d27d;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
 .MoroccoT{
-  color:#fff !important;font-size:100px;
+  color:#fff !important;
+  font-size: clamp(3.8rem, 9vw, 7.1rem);
+  line-height: 0.95;
+  font-family: "Cormorant Garamond", serif;
+  margin-bottom: 1rem;
+}
+
+.heroCopy{
+  max-width: 620px;
+  color: rgba(255,255,255,0.88);
+  font-size: 1.08rem;
+  line-height: 1.75;
+  margin-bottom: 1.75rem;
+}
+
+.heroActions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
 }
 
 .Homebutton{
-  width: 180px;
-  height: 30px;
-  color:#000 ;
-  font-size: 30px 0;
-  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  padding: 0.95rem 1.4rem;
+  color:#0d1a21;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f8d27d, #f1bb56);
   border: 0;
-  border-radius:20px;
-  outline: none;
-  margin-top: 12px;
+  border-radius:999px;
+  text-decoration: none;
+  box-shadow: 0 16px 30px rgba(241, 187, 86, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-@media only screen and (max-width: 720px) {
-  .MoroccoT{
-    color:#fff !important;font-size:85px;
+.Homebutton:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 22px 32px rgba(241, 187, 86, 0.34);
+}
+
+.ghostButton{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  padding: 0.95rem 1.4rem;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.08);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.ghostButton:hover{
+  transform: translateY(-2px);
+  background: rgba(255,255,255,0.14);
+}
+
+.heroHighlights{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.highlightCard{
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.highlightNumber{
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.highlightLabel{
+  color: rgba(255,255,255,0.78);
+  font-size: 0.95rem;
+}
+
+@media only screen and (max-width: 900px) {
+  .heroHighlights{
+    grid-template-columns: 1fr;
   }
 }
 
+@media only screen and (max-width: 720px) {
+  .Homecontainer{
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .Homerow{
+    min-height: calc(100vh - 72px);
+    align-items: flex-end;
+  }
+
+  .heroPanel{
+    padding: 1.25rem;
+    border-radius: 22px;
+  }
+
+  .heroCopy{
+    font-size: 1rem;
+  }
+
+  .Homebutton,
+  .ghostButton{
+    width: 100%;
+  }
+}

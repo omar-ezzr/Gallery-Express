@@ -1,0 +1,202 @@
+.card {
+    break-inside: avoid;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 1.15rem;
+    border-radius: 26px;
+    overflow: visible;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 16px 36px rgba(16, 33, 45, 0.08);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 44px rgba(16, 33, 45, 0.12);
+}
+
+.media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    background: #eee8dd;
+}
+
+.imageLink {
+    display: block;
+    overflow: hidden;
+    border-radius: 26px;
+}
+
+.image {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 26px;
+    transition: transform 240ms ease;
+}
+
+.card:hover .image {
+    transform: scale(1.025);
+}
+
+.imageFallback {
+    display: grid;
+    place-items: center;
+    gap: 0.4rem;
+    min-height: 260px;
+    padding: 2rem 1rem;
+    border-radius: 26px;
+    background: #ede7dc;
+    color: #6d7a83;
+    text-align: center;
+    font-weight: 700;
+}
+
+.imageFallback i {
+    color: #97a0a7;
+    font-size: 2.4rem;
+}
+
+.mediaActions {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.65rem;
+    pointer-events: none;
+}
+
+.mediaActions > * {
+    pointer-events: auto;
+}
+
+.priceBadge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.1rem;
+    padding: 0.48rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(16, 33, 45, 0.88);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.82rem;
+    box-shadow: 0 8px 20px rgba(16, 33, 45, 0.2);
+}
+
+.content {
+    padding: 0.95rem 0.95rem 1rem;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    align-items: flex-start;
+}
+
+.cityLabel {
+    margin: 0 0 0.2rem;
+    color: #8d5c12;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.titleLink {
+    text-decoration: none;
+}
+
+.title {
+    margin: 0;
+    color: #10212d;
+    font-size: 1.08rem;
+    line-height: 1.25;
+}
+
+.description {
+    color: #5d6972;
+    line-height: 1.5;
+    margin: 0.5rem 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.error {
+    margin: 0.75rem 0 0;
+    color: #c0392b;
+    font-size: 0.9rem;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+}
+
+.reactionButton,
+.detailButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.5rem 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.reactionButton {
+    background: #f1eee7;
+    color: #10212d;
+}
+
+.reactionButton:hover,
+.detailButton:hover {
+    transform: translateY(-1px);
+}
+
+.reactionButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.activeReaction {
+    background: #10212d;
+    color: #fff;
+}
+
+.detailButton {
+    background: transparent;
+    color: #10212d;
+    margin-left: auto;
+    padding-right: 0;
+}
+
+@media only screen and (max-width: 720px) {
+    .card {
+        border-radius: 24px;
+    }
+
+    .media,
+    .imageLink,
+    .image,
+    .imageFallback {
+        border-radius: 24px;
+    }
+
+    .detailButton {
+        margin-left: auto;
+    }
+}

@@ -1,9 +1,7 @@
 import { useState  } from 'react';
 import style from './singUp.module.css';
 import { useNavigate } from 'react-router-dom';
-
-import Axios from 'axios';
-const api = "http://localhost:3001";
+import apiClient from '../../api/client';
 
 
 export function SingUp(){
@@ -11,11 +9,17 @@ export function SingUp(){
 
     const[username,setUsernam]=useState("")
     const[password,setPassword]=useState("")
+    const [errorMessage, setErrorMessage] = useState("")
     const onSubmit = async (e)=>{
         e.preventDefault();
-      await  Axios.post(`${api}/register`,{username,password})
-        alert("Admin created")
+      setErrorMessage("");
+      try {
+        const response = await apiClient.post(`/register`,{username,password});
+        alert(response.data.message || "Admin created");
         navigate("/")
+      } catch (error) {
+        setErrorMessage(error.response?.data?.message || "Register failed");
+      }
 
     }
        
@@ -28,6 +32,7 @@ export function SingUp(){
     
             <form onSubmit={onSubmit}>
                   <div className="mb-3 m-2">
+    {errorMessage ? <p className="text-danger">{errorMessage}</p> : null}
     
     <div className="mb-3 ">
       <label htmlFor="username" className="form-label">Username</label>

@@ -1,10 +1,8 @@
-import Axios from 'axios';
 import { useState   } from 'react';
 import { useCookies } from 'react-cookie';
 import classes from './singIn.module.css';
 import { useNavigate } from 'react-router-dom';
-
-const api = "http://localhost:3001";
+import apiClient from '../../api/client';
 
 export function SingIn(){
   const navigate = useNavigate()
@@ -12,21 +10,31 @@ export function SingIn(){
 const body =[classes.body].join(' ')
     const[username,setUsernam]=useState("")
     const[password,setPassword]=useState("")
+    const [errorMessage, setErrorMessage] = useState("")
 
     const[,setCookies]=useCookies(['token'])
 
 
 const onSubmit = async(e)=>{
-e.preventDefault();
-      const respons =  await  Axios.post(`${api}/login`,{username,password})
-setCookies("token",respons.data.token)
-window.localStorage.setItem("userID",respons.data.adminID)  
-window.localStorage.setItem("userID",respons.data.adminID) 
+  e.preventDefault();
+  setErrorMessage("");
 
-  navigate("/")
+  try {
+    const respons = await apiClient.post(`/login`,{username,password});
 
- 
+    const userId = respons.data.userId || respons.data.adminID;
 
+    if (!respons.data.token || !userId) {
+      setErrorMessage(respons.data.message || "Login failed");
+      return;
+    }
+
+    setCookies("token",respons.data.token);
+    window.localStorage.setItem("userID", userId);
+    navigate("/");
+  } catch (error) {
+    setErrorMessage(error.response?.data?.message || "Login failed");
+  }
 }
 
     return(
@@ -38,6 +46,7 @@ window.localStorage.setItem("userID",respons.data.adminID)
     
             <form onSubmit={onSubmit}>
                   <div className="mb-3 m-2">
+    {errorMessage ? <p className="text-danger">{errorMessage}</p> : null}
     
     <div className="mb-3 ">        <div className="input">
 
@@ -50,7 +59,7 @@ window.localStorage.setItem("userID",respons.data.adminID)
     </div>
     
     <div className="mb-3">
-    <div class="input">
+    <div className="input">
 
       <input type="password" 
       value={password} htmlFor="password" onChange={e=>setPassword(e.target.value)} className="input-field" />

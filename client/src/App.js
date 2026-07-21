@@ -7,6 +7,12 @@ import { Explore } from './component/explore/explore';
 import { Rabat } from './component/explore/villes/rabat/card';
 import { Casa } from './component/explore/villes/casa/card';
 import { Marakkech } from './component/explore/villes/marakkech/card';
+import { PostDetail } from './component/post/PostDetail';
+import { MyBoards } from './component/boards/MyBoards';
+import { CreateBoard } from './component/boards/CreateBoard';
+import { BoardDetail } from './component/boards/BoardDetail';
+import { MyPurchases } from './component/marketplace/MyPurchases';
+import { MySales } from './component/marketplace/MySales';
 function App() {
 return(
   <div>
@@ -19,6 +25,12 @@ return(
     <Route path='/ExploreRabat'  element={<Rabat />} />
     <Route path='/ExploreCasa'  element={<Casa />} />
     <Route path='/ExploreMarakkech'  element={<Marakkech />} />
+    <Route path='/posts/:id' element={<PostDetail />} />
+    <Route path='/boards' element={<MyBoards />} />
+    <Route path='/boards/new' element={<CreateBoard />} />
+    <Route path='/boards/:id' element={<BoardDetail />} />
+    <Route path='/purchases' element={<MyPurchases />} />
+    <Route path='/sales' element={<MySales />} />
 
     <Route path='/'  element={<Home />} />
     </Routes>

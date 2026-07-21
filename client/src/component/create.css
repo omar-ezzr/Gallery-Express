@@ -6,132 +6,240 @@
 
 .body {
 	font-family: "DM Sans", sans-serif;
-    background:url("../../public/auth/back.jpg");
-    height: 100vh;
+	min-height: 100vh;
+	padding: clamp(1rem, 3vw, 2rem);
+	background:
+		linear-gradient(rgba(12, 18, 26, 0.58), rgba(12, 18, 26, 0.68)),
+		url("../../public/auth/back.jpg");
+	background-size: cover;
+	background-position: center;
 }
 
-img {
-	max-width: 100%;
-	display: block;
+.create-shell {
+	width: min(100%, 980px);
+	margin: 0 auto;
+	min-height: calc(100vh - 4rem);
+	display: grid;
+	align-items: center;
 }
 
-
-input {
-	appearance: none;
-	border-radius: 0;
-}
-
-.card {
-	margin:  auto;
-	display: flex;
-	flex-direction: column;
+.body .card {
 	width: 100%;
-	max-width: 425px;
-	background-color: #FFF;
-	border-radius: 10px;
-	box-shadow: 0 10px 20px 0 rgba(#999, .25);
-	padding: .75rem;
-}
-
-.card-image {
-	border-radius: 8px;
 	overflow: hidden;
-	padding-bottom: 65%;
-	background-image: url('https://riaddeslys.com/wp-content/uploads/2022/08/La-medina-de-Marrakech-Riad-des-Lys-960x604.jpg');
+	background: rgba(255, 255, 255, 0.97);
+	border: 1px solid rgba(16, 33, 45, 0.1);
+	border-radius: 22px;
+	box-shadow: 0 24px 55px rgba(7, 18, 26, 0.22);
+}
+
+.body .card-image {
+	min-height: 220px;
+	background-image:
+		linear-gradient(90deg, rgba(16, 33, 45, 0.72), rgba(16, 33, 45, 0.12)),
+		url('https://riaddeslys.com/wp-content/uploads/2022/08/La-medina-de-Marrakech-Riad-des-Lys-960x604.jpg');
 	background-repeat: no-repeat;
-	background-size: 150%;
-	background-position: 0 5%;
-	position: relative;
-}
-
-.card-heading {
-	position: absolute;
-	left: 10%;
-	top: 15%;
-	right: 10%;
-	font-size: 1.75rem;
-	font-weight: 700;
-	color:  #000000;
-	line-height: 1.222;
-	small {
-		display: block;
-		font-size: .75em;
-		font-weight: 400;
-		margin-top: .25em;
-	}
-}
-
-.card-form {
-	padding: 2rem 1rem 0;
-}
-
-.input {
+	background-size: cover;
+	background-position: center;
 	display: flex;
-	flex-direction: column-reverse;
-	position: relative;
-	padding-top: 1.5rem;
-	&+.input {
-		margin-top: 1.5rem;
-	}
+	align-items: flex-end;
+	padding: clamp(1.2rem, 3vw, 2rem);
+}
+
+.body .card-heading {
+	color: #fff;
+	max-width: 520px;
+}
+
+.body .card-heading span {
+	display: inline-block;
+	margin-bottom: 0.45rem;
+	color: rgba(255, 255, 255, 0.78);
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.body .card-heading h1 {
+	margin: 0;
+	font-size: clamp(2rem, 4vw, 3rem);
+	line-height: 1.05;
+}
+
+.body .card-form {
+	display: grid;
+	gap: 1.25rem;
+	padding: clamp(1.2rem, 3vw, 2rem);
+}
+
+.form-grid,
+.sale-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.sale-grid {
+	grid-template-columns: 1fr 0.8fr 1fr;
+	margin-top: 1rem;
+}
+
+.field,
+.field-full {
+	display: grid;
+	gap: 0.45rem;
+}
+
+.field-full {
+	grid-column: 1 / -1;
 }
 
 .input-label {
-	color: #000000;
-	position: absolute;
-	top: 1.5rem;
-	transition: .25s ease;
+	color: #10212d;
+	font-size: 0.9rem;
+	font-weight: 700;
 }
 
 .input-field {
-	border: 0;
-	z-index: 1;
-	background-color: transparent;
-	border-bottom: 2px solid #eee; 
+	width: 100%;
+	min-height: 48px;
+	border: 1px solid rgba(16, 33, 45, 0.15);
+	border-radius: 14px;
+	background: #fff;
+	color: #10212d;
 	font: inherit;
-	font-size: 1.125rem;
-	padding: .25rem 0;
-	&:focus, &:valid {
-		outline: 0;
-		border-bottom-color: #000000;
-		&+.input-label {
-			color: #5a5a5a;
-			transform: translateY(-1.5rem);
-		}
-	}
+	padding: 0.85rem 0.95rem;
+	outline: none;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+	border-color: #173346;
+	box-shadow: 0 0 0 4px rgba(23, 51, 70, 0.1);
+}
+
+.textarea-field {
+	resize: vertical;
+	min-height: 120px;
+	line-height: 1.55;
+}
+
+.upload-box {
+	display: grid;
+	gap: 0.25rem;
+	padding: 1.1rem;
+	border: 1px dashed rgba(16, 33, 45, 0.25);
+	border-radius: 16px;
+	background: #f8fafb;
+	cursor: pointer;
+	transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.upload-box:hover {
+	border-color: #173346;
+	background: #f3f6f7;
+}
+
+.upload-box input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.upload-title {
+	color: #10212d;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.upload-note {
+	color: #5d6972;
+	font-size: 0.9rem;
+}
+
+.marketplace-panel {
+	padding: 1rem;
+	border: 1px solid rgba(16, 33, 45, 0.09);
+	border-radius: 18px;
+	background: #fbf7ef;
+}
+
+.check-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.8rem;
+	color: #10212d;
+}
+
+.check-row input {
+	width: 20px;
+	height: 20px;
+	margin-top: 0.1rem;
+	accent-color: #10212d;
+}
+
+.check-row span {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.check-row small {
+	color: #66737c;
+	line-height: 1.45;
+}
+
+.form-error {
+	margin: 0;
+	padding: 0.85rem 1rem;
+	border-radius: 14px;
+	background: #fce7e7;
+	color: #982c2c;
+	font-weight: 700;
 }
 
 .action {
-	margin-top: 2rem;
+	margin-top: 0.25rem;
 }
 
 .action-button {
-	font: inherit;
-	font-size: 1.25rem;
-	padding: 1em;
 	width: 100%;
-	font-weight: 500;
-	background-color: #5a5a5a;
-	border-radius: 6px;
-	color: #FFF;
 	border: 0;
-	&:focus {
-		outline: 0;
+	border-radius: 999px;
+	background: linear-gradient(135deg, #10212d, #234660);
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	padding: 1rem 1.2rem;
+	cursor: pointer;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-button:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 12px 24px rgba(16, 33, 45, 0.18);
+}
+
+@media only screen and (max-width: 720px) {
+	.body {
+		padding: 1rem;
 	}
-}
-.action-button:hover{
-    background-color: #000000;
-    transition: 0.5s;
 
-}
+	.create-shell {
+		min-height: calc(100vh - 2rem);
+	}
 
-.card-info {
-	padding: 1rem 1rem;
-	text-align: center;
-	font-size: .875rem;
-	color: #8597a3;
-	a {
-		display: block;
-		color: #6658d3;
-		text-decoration: none;
+	.body .card {
+		border-radius: 18px;
+	}
+
+	.form-grid,
+	.sale-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.body .card-image {
+		min-height: 180px;
 	}
 }

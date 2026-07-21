@@ -1,51 +1,161 @@
 .nav {
-   background-color: #F6F6F6;
-   padding: 10px;
    position: sticky;
-
+   top: 0;
+   z-index: 5;
+   padding: 1rem clamp(1rem, 3vw, 2rem);
+   background: linear-gradient(180deg, #10212d, #173346);
+   box-shadow: 0 12px 30px rgba(16, 33, 45, 0.16);
 }
-.nav ul li{
 
-    margin-right: 20px;
+.page{
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top left, rgba(241, 187, 86, 0.12), transparent 28%),
+        linear-gradient(180deg, #f7f1e8 0%, #f3f5f7 100%);
 }
-.nav ul li a { 
-display: flex;   
 
-color: black;
-}
 .main{
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem clamp(1rem, 3vw, 2rem) 2rem;
+}
 
+.aside{
+    position: sticky;
+    top: 92px;
+    align-self: start;
 }
-div.aside{
-    border-top: 1px   black;  
-border-right: 1px  solid black;   
-border-bottom: 1px  solid black;   
- background-color: #F6F6F6;
-    width: 15%;
-    height: 680px;
-  position: sticky;
-  top: 0;
+
+.sidebarCard{
+    padding: 1.4rem;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.82);
+    border: 1px solid rgba(16, 33, 45, 0.08);
+    box-shadow: 0 18px 40px rgba(16, 33, 45, 0.08);
 }
+
+.sidebarEyebrow{
+    margin: 0 0 0.5rem;
+    color: #8d5c12;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.sidebarTitle{
+    margin: 0;
+    color: #10212d;
+    font-size: 1.7rem;
+}
+
+.sidebarText{
+    margin: 0.75rem 0 1.2rem;
+    color: #5e6b74;
+    line-height: 1.65;
+}
+
+.primaryAction{
+    display: inline-flex;
+    justify-content: center;
+    width: 100%;
+    padding: 0.95rem 1rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #10212d, #234660);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.cityList{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+}
+
+.cityButton{
+    display: block;
+    width: 100%;
+    padding: 0.82rem 0.95rem;
+    border: 1px solid rgba(16, 33, 45, 0.08);
+    border-radius: 16px;
+    background: #fff;
+    color: #10212d;
+    text-decoration: none;
+    text-align: left;
+    font-weight: 600;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.cityButton:hover{
+    transform: translateX(2px);
+    border-color: rgba(35, 70, 96, 0.24);
+    background: #f7f2ea;
+}
+
 .article{
-    overflow: hidden;
-    width: 150%;
+    min-width: 0;
 }
-@media only screen and (max-width: 720px) {
-    .main{
-        display: flex;
-    flex-direction: column;
-    }
-    div.aside{
-        border-right: 0px  solid black;   
-margin-bottom: 5px;
-        width: 100%;
-        top: 0;
-    }
-    .article{
 
-        width: 100%;
+.feedHeader{
+    margin-bottom: 1.25rem;
+}
+
+.feedEyebrow{
+    margin: 0 0 0.45rem;
+    color: #8d5c12;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.feedTitle{
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #10212d;
+}
+
+.feedText{
+    margin: 0.65rem 0 0;
+    max-width: 700px;
+    color: #5e6b74;
+    line-height: 1.7;
+}
+
+@media only screen and (max-width: 900px) {
+    .main{
+        grid-template-columns: 1fr;
     }
-  }
- 
+
+    .aside{
+        position: static;
+    }
+
+    .cityList{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media only screen and (max-width: 720px) {
+    .nav{
+        padding: 0.9rem 1rem;
+    }
+
+    .main{
+        padding: 1rem;
+    }
+
+    .sidebarCard{
+        padding: 1.1rem;
+        border-radius: 18px;
+    }
+
+    .cityList{
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,130 @@
+.page {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #f7f1e8 0%, #f3f5f7 100%);
+}
+
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(180deg, #10212d, #173346);
+    box-shadow: 0 12px 30px rgba(16, 33, 45, 0.16);
+}
+
+.container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 3vw, 2rem) 2.5rem;
+}
+
+.backLink {
+    display: inline-flex;
+    margin-bottom: 1rem;
+    color: #10212d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.stateCard,
+.detailCard {
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(16, 33, 45, 0.08);
+    box-shadow: 0 14px 34px rgba(16, 33, 45, 0.07);
+}
+
+.stateCard {
+    padding: 1.4rem;
+}
+
+.detailCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+    overflow: hidden;
+}
+
+.imagePane {
+    min-width: 0;
+    background: #10212d;
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    max-height: 620px;
+    min-height: 420px;
+    object-fit: cover;
+    display: block;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.2rem, 3vw, 2rem);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.eyebrow {
+    margin: 0 0 0.35rem;
+    color: #8d5c12;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.title {
+    margin: 0;
+    color: #10212d;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.08;
+}
+
+.description {
+    color: #5d6972;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+    color: #10212d;
+    font-weight: 700;
+}
+
+.stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 999px;
+    background: #f3f5f7;
+}
+
+@media only screen and (max-width: 900px) {
+    .detailCard {
+        grid-template-columns: 1fr;
+    }
+
+    .image {
+        height: auto;
+        min-height: 0;
+    }
+}
+
+@media only screen and (max-width: 720px) {
+    .header {
+        flex-direction: column;
+    }
+}

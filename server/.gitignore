@@ -1,1 +1,3 @@
 data.env
+private/uploads/originals/*
+!private/uploads/originals/.gitkeep
