@@ -29,10 +29,11 @@ const uploads = multer({storage:storage})
 // mongoose connection
 const username="Patrick",
     password=process.env.PASSWORDPATRICK,
-    databasename="Travel";
+   databasename = "Travel";
 
 const mongoose = require('mongoose');
-mongoose.connect(`mongodb+srv://${username}:${password}@cluster0.6r9mzpu.mongodb.net/${databasename}`)
+ mongoose.connect(`mongodb+srv://${username}:${password}@cluster0.6r9mzpu.mongodb.net/${databasename}`)
+// mongoose.connect(`mongodb://localhost:27017/`)
 .then(console.log('mongoos working'))
 
 
