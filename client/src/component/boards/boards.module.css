@@ -91,6 +91,18 @@
     gap: 1rem;
 }
 
+.savedMasonry {
+    column-count: 3;
+    column-gap: 1rem;
+}
+
+.savedItem {
+    break-inside: avoid;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
 .boardGrid {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
@@ -193,5 +205,15 @@
 
     .savedActions {
         flex-direction: column;
+    }
+
+    .savedMasonry {
+        column-count: 1;
+    }
+}
+
+@media only screen and (min-width: 721px) and (max-width: 1050px) {
+    .savedMasonry {
+        column-count: 2;
     }
 }

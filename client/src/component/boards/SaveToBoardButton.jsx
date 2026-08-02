@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import apiClient, { getApiError, hasAuthToken } from "../../api/client";
 import style from "./save-to-board.module.css";
 
-export function SaveToBoardButton({ postId }) {
+export function SaveToBoardButton({ postId, wrapperClassName = "", triggerClassName = "" }) {
     const [isOpen, setIsOpen] = useState(false);
     const [boards, setBoards] = useState([]);
     const [statusMessage, setStatusMessage] = useState("");
@@ -29,7 +29,7 @@ export function SaveToBoardButton({ postId }) {
                     setStatusMessage(getApiError(error, "Failed to load boards"));
                 }
                 if (error?.response?.status === 401) {
-                    navigate("/Login");
+                    navigate(`/Login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
                 }
             } finally {
                 if (!ignore) {
@@ -52,14 +52,17 @@ export function SaveToBoardButton({ postId }) {
         } catch (error) {
             setStatusMessage(getApiError(error, "Failed to save post"));
             if (error?.response?.status === 401) {
-                navigate("/Login");
+                navigate(`/Login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
             }
         }
     }
 
-    function handleOpen() {
+    function handleOpen(event) {
+        event?.preventDefault();
+        event?.stopPropagation();
+
         if (!hasAuthToken()) {
-            navigate("/Login");
+            navigate(`/Login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
             return;
         }
 
@@ -68,8 +71,8 @@ export function SaveToBoardButton({ postId }) {
     }
 
     return (
-        <div className={style.wrapper}>
-            <button type="button" className={style.trigger} onClick={handleOpen}>
+        <div className={`${style.wrapper} ${wrapperClassName}`}>
+            <button type="button" className={`${style.trigger} ${triggerClassName}`} onClick={handleOpen}>
                 Save
             </button>
 

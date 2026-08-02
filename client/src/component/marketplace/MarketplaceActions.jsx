@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import apiClient, { getApiError, hasAuthToken } from "../../api/client";
 import style from "./marketplace.module.css";
 
@@ -7,6 +8,7 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
     const [message, setMessage] = useState("");
     const [isWorking, setIsWorking] = useState(false);
     const [currentUserId, setCurrentUserId] = useState("");
+    const navigate = useNavigate();
 
     useEffect(() => {
         setCurrentUserId(localStorage.getItem("userID") || "");
@@ -16,12 +18,17 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
         return null;
     }
 
-    const isOwner = currentUserId === post.userID;
+    const postOwnerId = post.ownerId || post.userID || post.owner?._id || "";
+    const isOwner = currentUserId === postOwnerId;
     const canDownload = isOwner || purchased;
 
     async function buyOriginal() {
+        if (isWorking) {
+            return;
+        }
+
         if (!hasAuthToken()) {
-            setMessage("Please login first.");
+            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}#marketplace`)}`);
             return;
         }
 
@@ -39,8 +46,12 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
     }
 
     async function downloadOriginal() {
+        if (isWorking) {
+            return;
+        }
+
         if (!hasAuthToken()) {
-            setMessage("Please login first.");
+            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}#marketplace`)}`);
             return;
         }
 

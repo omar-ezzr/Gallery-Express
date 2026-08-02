@@ -1,23 +1,43 @@
 const express = require("express");
 const { createCorsMiddleware } = require("./config/cors");
-const authRoutes = require("./modules/auth/auth.routes");
-const postRoutes = require("./modules/posts/post.routes");
-const boardRoutes = require("./modules/boards/board.routes");
-const purchaseRoutes = require("./modules/purchases/purchase.routes");
+const identityRoutes = require("./modules/identity/presentation/http/identity.routes");
+const catalogRoutes = require("./modules/catalog/presentation/http/catalog.routes");
+const boardRoutes = require("./modules/boards/presentation/http/board.routes");
+const socialRoutes = require("./modules/social/presentation/http/reaction.routes");
+const marketplaceRoutes = require("./modules/marketplace/presentation/http/marketplace.routes");
+const createGraphQLServer = require("./shared/presentation/graphql/createGraphQLServer");
+const { env } = require("./config/env");
 const notFoundMiddleware = require("./shared/middleware/notFoundMiddleware");
 const errorHandler = require("./shared/errors/errorHandler");
+
+const REQUEST_BODY_LIMIT = "100kb";
 
 function createApp() {
   const app = express();
 
   app.set("case sensitive routing", true);
   app.use(createCorsMiddleware());
-  app.use(express.json());
+  app.use(express.json({ limit: REQUEST_BODY_LIMIT }));
+  app.use(express.urlencoded({ extended: true, limit: REQUEST_BODY_LIMIT }));
 
-  app.use(authRoutes);
-  app.use(postRoutes);
+  app.get("/health", (req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.use(identityRoutes);
+  app.use(catalogRoutes);
   app.use(boardRoutes);
-  app.use(purchaseRoutes);
+  app.use(socialRoutes);
+  app.use(marketplaceRoutes);
+  app.use(env.graphqlPath, createGraphQLServer({
+    modules: {
+      identity: require("./modules/identity"),
+      catalog: require("./modules/catalog"),
+      boards: require("./modules/boards"),
+      social: require("./modules/social"),
+      marketplace: require("./modules/marketplace"),
+    },
+  }));
 
   app.use(notFoundMiddleware);
   app.use(errorHandler);

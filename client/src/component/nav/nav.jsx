@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import style from './nav.module.css';
 
 export function Nav() {
-    const [cookies, setCookies] = useCookies("token");
+    const [cookies, , removeCookie] = useCookies(["token"]);
     const navigate = useNavigate();
 
     const removeCookies = () => {
-        setCookies("token", '');
+        removeCookie("token");
         window.localStorage.removeItem("userID");
         navigate("/");
     };
@@ -21,6 +21,7 @@ export function Nav() {
                     {cookies.token ? (
                         <>
                             <li><Link className={style.btn} to="/boards">Boards</Link></li>
+                            <li><Link className={style.btn} to="/profile/edit">Profile</Link></li>
                             <li><button type="button" className={style.btn} onClick={removeCookies}>Logout</button></li>
                         </>
                     ) : (

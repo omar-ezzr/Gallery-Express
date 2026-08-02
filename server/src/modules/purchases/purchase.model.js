@@ -2,20 +2,27 @@ const { Schema, model, models } = require("mongoose");
 
 const PurchaseSchema = new Schema({
   buyerId: {
-    type: String,
+    type: Schema.Types.ObjectId,
+    ref: "User",
     required: true,
   },
   sellerId: {
-    type: String,
+    type: Schema.Types.ObjectId,
+    ref: "User",
     required: true,
   },
   postId: {
-    type: String,
+    type: Schema.Types.ObjectId,
+    ref: "Post",
     required: true,
   },
   amount: {
     type: Number,
     required: true,
+  },
+  amountMinor: {
+    type: Number,
+    min: 0,
   },
   currency: {
     type: String,
@@ -23,7 +30,7 @@ const PurchaseSchema = new Schema({
   },
   status: {
     type: String,
-    enum: ["pending", "completed", "cancelled", "refunded"],
+    enum: ["pending", "payment_processing", "paid", "licence_granted", "completed", "failed", "cancelled", "refunded", "requires_review"],
     default: "pending",
   },
   paymentProvider: {
@@ -39,6 +46,9 @@ const PurchaseSchema = new Schema({
     default: "personal",
   },
   downloadedAt: {
+    type: Date,
+  },
+  paidAt: {
     type: Date,
   },
 }, {

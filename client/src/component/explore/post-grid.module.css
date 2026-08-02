@@ -1,6 +1,7 @@
 .grid {
-    column-count: 5;
-    column-gap: 1.15rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
     width: 100%;
 }
 
@@ -74,17 +75,15 @@
 }
 
 .skeletonGrid {
-    column-count: 5;
-    column-gap: 1.15rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
 }
 
 .skeletonCard {
-    break-inside: avoid;
-    display: inline-block;
     width: 100%;
-    margin-bottom: 1.15rem;
     padding: 0.65rem;
-    border-radius: 26px;
+    border-radius: 8px;
     background: rgba(255, 255, 255, 0.8);
 }
 
@@ -97,8 +96,8 @@
 }
 
 .skeletonImage {
-    aspect-ratio: 4 / 5;
-    border-radius: 22px;
+    aspect-ratio: 3 / 4;
+    border-radius: 8px;
 }
 
 .skeletonLine {
@@ -123,27 +122,18 @@
     }
 }
 
-@media only screen and (max-width: 1400px) {
+@media only screen and (max-width: 1050px) {
     .grid,
     .skeletonGrid {
-        column-count: 4;
-    }
-}
-
-@media only screen and (max-width: 1050px) {
-    .grid {
-        column-count: 3;
-    }
-
-    .skeletonGrid {
-        column-count: 3;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     }
 }
 
 @media only screen and (max-width: 760px) {
     .grid,
     .skeletonGrid {
-        column-count: 2;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
     }
 
     .pagination {
@@ -154,7 +144,7 @@
 @media only screen and (max-width: 480px) {
     .grid,
     .skeletonGrid {
-        column-count: 1;
+        grid-template-columns: 1fr;
     }
 
     .pagination {

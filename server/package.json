@@ -7,29 +7,34 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:integration": "npm test",
-    "start": "env-cmd -f data.env nodemon server.js",
-    "dev": "nodemon server.js",
-    "seed": "node seedPosts.js"
+    "start": "node server.js",
+    "dev": "env-cmd -f data.env nodemon server.js",
+    "seed": "node seedPosts.js",
+    "migrate": "node scripts/migrate.js",
+    "migrate:dry": "node scripts/migrate.js --dry-run"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "bcrypt": "^5.1.0",
-    "concurrently": "^8.2.0",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
+    "dataloader": "^2.2.3",
     "dotenv": "^16.3.1",
-    "env-cmd": "^10.1.0",
-    "express": "^4.18.2",
+    "express": "^4.22.2",
+    "graphql": "^16.14.2",
+    "graphql-http": "^1.22.4",
     "jsonwebtoken": "^9.0.1",
     "mongoose": "^7.1.1",
     "multer": "^1.4.5-lts.1",
-    "nodemon": "^2.0.22",
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "concurrently": "^8.2.2",
+    "env-cmd": "^10.1.0",
     "jest": "^29.7.0",
     "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.14",
     "supertest": "^7.0.0"
   }
 }

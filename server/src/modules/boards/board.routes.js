@@ -2,6 +2,7 @@ const express = require("express");
 const validate = require("../../shared/validation/validate");
 const asyncHandler = require("../../shared/middleware/asyncHandler");
 const authMiddleware = require("../../shared/middleware/authMiddleware");
+const optionalAuthMiddleware = require("../../shared/middleware/optionalAuthMiddleware");
 const boardController = require("./board.controller");
 const {
   boardIdParamsSchema,
@@ -14,7 +15,7 @@ const router = express.Router({ caseSensitive: true });
 
 router.post("/boards", authMiddleware, validate({ body: createBoardBodySchema }), asyncHandler(boardController.createBoard));
 router.get("/boards/mine", authMiddleware, asyncHandler(boardController.listMyBoards));
-router.get("/boards/:id", authMiddleware, validate({ params: boardIdParamsSchema }), asyncHandler(boardController.getBoard));
+router.get("/boards/:id", optionalAuthMiddleware, validate({ params: boardIdParamsSchema }), asyncHandler(boardController.getBoard));
 router.put(
   "/boards/:id",
   authMiddleware,

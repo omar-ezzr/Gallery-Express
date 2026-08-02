@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 const request = require("supertest");
+const jwt = require("jsonwebtoken");
 
 let app;
 let mongoServer;
@@ -27,8 +28,12 @@ async function createPost(token, overrides = {}) {
   const response = await request(app)
     .post("/createPost")
     .set("Authorization", `Bearer ${token}`)
-    .field("name", overrides.name || "Rabat")
+    .field("title", overrides.title || "Rabat blue hour")
+    .field("city", overrides.city || overrides.name || "Rabat")
+    .field("name", overrides.name || overrides.city || "Rabat")
     .field("description", overrides.description || "A valid travel image")
+    .field("category", overrides.category || "Travel")
+    .field("tags", overrides.tags || "sunset,morocco")
     .field("isForSale", String(overrides.isForSale ?? true))
     .field("price", String(overrides.price ?? 50))
     .field("currency", overrides.currency || "MAD")
@@ -41,6 +46,7 @@ async function createPost(token, overrides = {}) {
 beforeAll(async () => {
   process.env.NODE_ENV = "test";
   process.env.SECRET = "test_secret_value";
+  process.env.ENABLE_MANUAL_PURCHASES = "true";
   process.env.PORT = "3001";
   process.env.CLIENT_ORIGIN = "http://localhost:3000";
 
@@ -87,6 +93,16 @@ describe("authentication", () => {
     expect(login.body.token).toBeTruthy();
     expect(login.body.adminID).toBeTruthy();
     expect(login.body.userId).toBe(login.body.adminID);
+    const decoded = jwt.verify(login.body.token, process.env.SECRET, {
+      issuer: "sanpgallery-api",
+      audience: "sanpgallery-client",
+    });
+    expect(decoded.sub).toBe(login.body.userId);
+    expect(decoded.exp).toBeTruthy();
+
+    const userDocument = await mongoose.connection.collection("admins").findOne({ username: "owner" });
+    expect(userDocument.passwordHash).toBeTruthy();
+    expect(userDocument.password).toBeUndefined();
 
     await request(app).post("/login").send({ username: "owner", password: "wrongpass" }).expect(401);
     await request(app).post("/login").send({ username: "missing", password: "password123" }).expect(401);
@@ -99,22 +115,46 @@ describe("authentication", () => {
 });
 
 describe("posts", () => {
-  test("public feed and detail never expose originalFilePath", async () => {
+  test("public feed and detail never expose originalFilePath and include safe owner data", async () => {
     const owner = await registerAndLogin("owner");
+    await request(app)
+      .patch("/users/me/profile")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({ displayName: "Owner One", instagramUsername: "@owner.gallery" })
+      .expect(200);
+
     const created = await createPost(owner.token);
     expect(created.status).toBe(201);
+    expect(created.body.ownerId).toBe(owner.userId);
     expect(created.body.userID).toBe(owner.userId);
     expect(created.body.originalFilePath).toBeUndefined();
+    expect(created.body.owner).toMatchObject({
+      _id: owner.userId,
+      username: "owner",
+      displayName: "Owner One",
+      instagramUsername: "owner.gallery",
+    });
+    expect(JSON.stringify(created.body.owner)).not.toContain("password");
+    const persistedPost = await mongoose.connection.collection("posts").findOne({ _id: new mongoose.Types.ObjectId(created.body._id) });
+    expect(persistedPost.city).toBe("Rabat");
+    expect(persistedPost.ownerId.toString()).toBe(owner.userId);
+    expect(persistedPost.name).toBeUndefined();
+    expect(persistedPost.userID).toBeUndefined();
+    expect(persistedPost.LIKE).toBeUndefined();
+    expect(persistedPost.Heart).toBeUndefined();
 
     const feed = await request(app).get("/posts").expect(200);
     expect(feed.body.posts).toHaveLength(1);
     expect(feed.body.posts[0].originalFilePath).toBeUndefined();
+    expect(feed.body.posts[0].owner.username).toBe("owner");
 
     const legacyFeed = await request(app).get("/Posts").expect(200);
     expect(legacyFeed.body[0]?.originalFilePath).toBeUndefined();
+    expect(legacyFeed.body[0]?.owner?.username).toBe("owner");
 
     const detail = await request(app).get(`/posts/${created.body._id}`).expect(200);
     expect(detail.body.originalFilePath).toBeUndefined();
+    expect(detail.body.owner.username).toBe("owner");
   });
 
   test("create post validates auth, upload type, missing file, and price", async () => {
@@ -125,27 +165,74 @@ describe("posts", () => {
     await request(app)
       .post("/createPost")
       .set("Authorization", `Bearer ${owner.token}`)
+      .field("title", "No file")
+      .field("city", "Rabat")
       .field("name", "Rabat")
       .field("description", "No file")
+      .field("category", "Travel")
       .expect(400);
 
     await request(app)
       .post("/createPost")
       .set("Authorization", `Bearer ${owner.token}`)
+      .field("title", "Bad file")
+      .field("city", "Rabat")
       .field("name", "Rabat")
       .field("description", "Bad file")
+      .field("category", "Travel")
       .attach("articleImage", Buffer.from("text"), { filename: "file.txt", contentType: "text/plain" })
       .expect(400);
 
     await request(app)
       .post("/createPost")
       .set("Authorization", `Bearer ${owner.token}`)
+      .field("title", "Bad price")
+      .field("city", "Rabat")
       .field("name", "Rabat")
       .field("description", "Bad price")
+      .field("category", "Travel")
       .field("isForSale", "true")
       .field("price", "-1")
       .attach("articleImage", pngBuffer, { filename: "photo.png", contentType: "image/png" })
       .expect(400);
+  });
+
+  test("posts can be searched by city, category, tag, creator, and invalid pagination is rejected", async () => {
+    const owner = await registerAndLogin("creator");
+    await createPost(owner.token, {
+      title: "Arches at sunset",
+      city: "Rabat",
+      category: "Architecture",
+      tags: "Sunset,#Morocco,arches",
+      description: "Architecture near the old city",
+    });
+
+    await createPost(owner.token, {
+      title: "Food market",
+      city: "Casa",
+      category: "Food",
+      tags: "market,street",
+      description: "Food market",
+    });
+
+    const byCity = await request(app).get("/posts?city=Rabat").expect(200);
+    expect(byCity.body.posts).toHaveLength(1);
+    expect(byCity.body.posts[0].city).toBe("Rabat");
+
+    const byCategory = await request(app).get("/posts?category=Architecture").expect(200);
+    expect(byCategory.body.posts).toHaveLength(1);
+
+    const byTag = await request(app).get("/posts?tags=morocco").expect(200);
+    expect(byTag.body.posts).toHaveLength(1);
+
+    const byCreator = await request(app).get("/posts?creator=creator").expect(200);
+    expect(byCreator.body.posts).toHaveLength(2);
+
+    const bySearch = await request(app).get("/posts?search=arches").expect(200);
+    expect(bySearch.body.posts).toHaveLength(1);
+
+    await request(app).get("/posts?page=0").expect(400);
+    await request(app).get("/posts?limit=500").expect(400);
   });
 
   test("invalid ids, missing posts, and reaction decrements are safe", async () => {
@@ -155,11 +242,69 @@ describe("posts", () => {
     const owner = await registerAndLogin("owner");
     const created = await createPost(owner.token, { isForSale: false, price: 0 });
 
-    const likeDecrement = await request(app).put(`/updateLIKEDecr/${created.body._id}`).expect(200);
+    await request(app).put(`/updateLIKEDecr/${created.body._id}`).expect(401);
+
+    const likeIncrement = await request(app)
+      .put(`/updateLIKE/${created.body._id}`)
+      .set("Authorization", `Bearer ${owner.token}`)
+      .expect(200);
+    expect(likeIncrement.body.reactionCount).toBe(1);
+
+    const duplicateLike = await request(app)
+      .put(`/updateHeart/${created.body._id}`)
+      .set("Authorization", `Bearer ${owner.token}`)
+      .expect(200);
+    expect(duplicateLike.body.reactionCount).toBe(1);
+
+    const likeDecrement = await request(app)
+      .put(`/updateLIKEDecr/${created.body._id}`)
+      .set("Authorization", `Bearer ${owner.token}`)
+      .expect(200);
     expect(likeDecrement.body.LIKE).toBe(0);
 
-    const heartDecrement = await request(app).put(`/updateHeartDecr/${created.body._id}`).expect(200);
+    const heartDecrement = await request(app)
+      .put(`/updateHeartDecr/${created.body._id}`)
+      .set("Authorization", `Bearer ${owner.token}`)
+      .expect(200);
     expect(heartDecrement.body.Heart).toBe(0);
+  });
+});
+
+describe("profiles", () => {
+  test("profile update requires auth, normalizes instagram username, and only updates the authenticated user", async () => {
+    const owner = await registerAndLogin("owner");
+    const other = await registerAndLogin("other");
+
+    await request(app)
+      .patch("/users/me/profile")
+      .send({ displayName: "No auth" })
+      .expect(401);
+
+    const updated = await request(app)
+      .patch("/users/me/profile")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({
+        displayName: "Owner Display",
+        bio: "Travel photographer",
+        avatarUrl: "https://example.com/avatar.jpg",
+        instagramUsername: " @Owner.Gallery ",
+      })
+      .expect(200);
+
+    expect(updated.body.instagramUsername).toBe("Owner.Gallery");
+    expect(updated.body.password).toBeUndefined();
+
+    await request(app)
+      .patch("/users/me/profile")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({ role: "admin" })
+      .expect(400);
+
+    const ownerProfile = await request(app).get(`/users/${owner.userId}/profile`).expect(200);
+    const otherProfile = await request(app).get(`/users/${other.userId}/profile`).expect(200);
+    expect(ownerProfile.body.user.displayName).toBe("Owner Display");
+    expect(otherProfile.body.user.displayName).toBe("");
+    expect(JSON.stringify(ownerProfile.body)).not.toContain("password");
   });
 });
 
@@ -186,6 +331,10 @@ describe("boards", () => {
       .expect(403);
 
     await request(app)
+      .get(`/boards/${board.body._id}`)
+      .expect(403);
+
+    await request(app)
       .post(`/boards/${board.body._id}/save/${post.body._id}`)
       .set("Authorization", `Bearer ${owner.token}`)
       .expect(201);
@@ -206,6 +355,31 @@ describe("boards", () => {
       .set("Authorization", `Bearer ${owner.token}`)
       .expect(200);
   });
+
+  test("public boards are exposed on profiles and private boards are hidden from public profiles", async () => {
+    const owner = await registerAndLogin("owner");
+
+    await request(app)
+      .post("/boards")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({ title: "Public board", visibility: "public" })
+      .expect(201);
+
+    await request(app)
+      .post("/boards")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({ title: "Private board", visibility: "private" })
+      .expect(201);
+
+    const publicProfile = await request(app).get(`/users/${owner.userId}/profile`).expect(200);
+    expect(publicProfile.body.boards.map((board) => board.title)).toEqual(["Public board"]);
+
+    const ownerProfile = await request(app)
+      .get(`/users/${owner.userId}/profile`)
+      .set("Authorization", `Bearer ${owner.token}`)
+      .expect(200);
+    expect(ownerProfile.body.boards.map((board) => board.title).sort()).toEqual(["Private board", "Public board"]);
+  });
 });
 
 describe("purchases", () => {
@@ -224,12 +398,17 @@ describe("purchases", () => {
     const purchase = await request(app)
       .post("/marketplace/purchases/manual")
       .set("Authorization", `Bearer ${buyer.token}`)
-      .send({ postId: post.body._id, amount: 1, sellerId: other.userId })
+      .send({ postId: post.body._id, amount: 1, sellerId: other.userId, idempotencyKey: "purchase-flow-1" })
       .expect(201);
 
     expect(purchase.body.amount).toBe(75);
     expect(purchase.body.sellerId).toBe(owner.userId);
     expect(purchase.body.buyerId).toBe(buyer.userId);
+    expect(purchase.body.amountMinor).toBe(7500);
+
+    expect(await mongoose.connection.collection("purchases").countDocuments()).toBe(0);
+    expect(await mongoose.connection.collection("orders").countDocuments()).toBe(1);
+    expect(await mongoose.connection.collection("licence_grants").countDocuments({ status: "active" })).toBe(1);
 
     const buyerHistory = await request(app)
       .get("/marketplace/purchases/mine")
@@ -276,5 +455,48 @@ describe("purchases", () => {
       .set("Authorization", `Bearer ${buyer.token}`)
       .send({ postId: post.body._id })
       .expect(400);
+  });
+
+  test("manual purchase route is unavailable in production", async () => {
+    const owner = await registerAndLogin("owner");
+    const buyer = await registerAndLogin("buyer");
+    const post = await createPost(owner.token, { price: 75, isForSale: true });
+
+    const { env } = require("../src/config/env");
+    const originalIsProduction = env.isProduction;
+    const originalNodeEnv = env.nodeEnv;
+    const originalManualFlag = env.enableManualPurchases;
+    env.isProduction = true;
+    env.nodeEnv = "production";
+    env.enableManualPurchases = true;
+
+    await request(app)
+      .post("/marketplace/purchases/manual")
+      .set("Origin", env.clientOrigin)
+      .set("Authorization", `Bearer ${buyer.token}`)
+      .send({ postId: post.body._id, idempotencyKey: "prod-disabled-1" })
+      .expect(404);
+
+    env.isProduction = originalIsProduction;
+    env.nodeEnv = originalNodeEnv;
+    env.enableManualPurchases = originalManualFlag;
+  });
+
+  test("manual purchase route is unavailable when feature flag is disabled", async () => {
+    const owner = await registerAndLogin("owner");
+    const buyer = await registerAndLogin("buyer");
+    const post = await createPost(owner.token, { price: 75, isForSale: true });
+
+    const { env } = require("../src/config/env");
+    const originalManualFlag = env.enableManualPurchases;
+    env.enableManualPurchases = false;
+
+    await request(app)
+      .post("/marketplace/purchases/manual")
+      .set("Authorization", `Bearer ${buyer.token}`)
+      .send({ postId: post.body._id, idempotencyKey: "flag-disabled-1" })
+      .expect(404);
+
+    env.enableManualPurchases = originalManualFlag;
   });
 });

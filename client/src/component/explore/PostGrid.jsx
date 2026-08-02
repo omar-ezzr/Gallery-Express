@@ -2,19 +2,21 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import apiClient, { getApiError } from "../../api/client";
 import { PostCard } from "./PostCard";
+import { PostDownloadModal } from "./PostDownloadModal";
 import style from "./post-grid.module.css";
 
-export function PostGrid({ city, search }) {
+export function PostGrid({ city, search, category, tags, creator, sort }) {
     const [posts, setPosts] = useState([]);
     const [totalPages, setTotalPages] = useState(1);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
     const [reloadKey, setReloadKey] = useState(0);
+    const [selectedDownloadPost, setSelectedDownloadPost] = useState(null);
 
     useEffect(() => {
         setPage(1);
-    }, [city, search]);
+    }, [city, search, category, tags, creator, sort]);
 
     useEffect(() => {
         let ignore = false;
@@ -28,6 +30,10 @@ export function PostGrid({ city, search }) {
                     params: {
                         city: city || undefined,
                         search: search?.trim() || undefined,
+                        category: category || undefined,
+                        tags: tags?.trim() || undefined,
+                        creator: creator?.trim() || undefined,
+                        sort: sort || undefined,
                         page,
                         limit: 12,
                     },
@@ -43,6 +49,11 @@ export function PostGrid({ city, search }) {
 
                     setPosts(responsePosts);
                     setTotalPages(nextTotalPages);
+                    setSelectedDownloadPost((currentPost) => (
+                        currentPost && !responsePosts.some((post) => post?._id === currentPost._id)
+                            ? null
+                            : currentPost
+                    ));
                 }
             } catch (error) {
                 console.error(error);
@@ -63,7 +74,7 @@ export function PostGrid({ city, search }) {
         return () => {
             ignore = true;
         };
-    }, [city, search, page, reloadKey]);
+    }, [city, search, category, tags, creator, sort, page, reloadKey]);
 
     function handleReactionUpdate(updatedPost) {
         setPosts((currentPosts) => (
@@ -116,10 +127,21 @@ export function PostGrid({ city, search }) {
     return (
         <div>
             <div className={style.grid}>
-                {posts.map((post, index) => (
-                    <PostCard key={post?._id || index} post={post} onReactionUpdate={handleReactionUpdate} />
+                {posts.map((post) => (
+                    <PostCard
+                        key={post._id}
+                        post={post}
+                        onReactionUpdate={handleReactionUpdate}
+                        onRequestDownload={setSelectedDownloadPost}
+                    />
                 ))}
             </div>
+
+            <PostDownloadModal
+                open={Boolean(selectedDownloadPost)}
+                post={selectedDownloadPost}
+                onClose={() => setSelectedDownloadPost(null)}
+            />
 
             <div className={style.pagination}>
                 <button

@@ -11,8 +11,10 @@ const BoardSchema = new Schema({
     maxlength: 255,
   },
   ownerId: {
-    type: String,
+    type: Schema.Types.ObjectId,
+    ref: "User",
     required: true,
+    index: true,
   },
   visibility: {
     type: String,
@@ -20,7 +22,9 @@ const BoardSchema = new Schema({
     default: "public",
   },
   coverPostId: {
-    type: String,
+    type: Schema.Types.ObjectId,
+    ref: "Post",
+    default: null,
   },
 }, {
   timestamps: true,
@@ -28,6 +32,8 @@ const BoardSchema = new Schema({
 });
 
 BoardSchema.index({ ownerId: 1, createdAt: -1 });
+BoardSchema.index({ visibility: 1, createdAt: -1 });
+BoardSchema.index({ ownerId: 1, visibility: 1, createdAt: -1 });
 
 const Board = models.Board || model("Board", BoardSchema);
 

@@ -159,6 +159,12 @@
 	font-size: 0.9rem;
 }
 
+.field-note {
+	color: #66737c;
+	font-size: 0.82rem;
+	line-height: 1.35;
+}
+
 .marketplace-panel {
 	padding: 1rem;
 	border: 1px solid rgba(16, 33, 45, 0.09);

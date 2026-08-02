@@ -6,10 +6,12 @@ function errorHandler(error, req, res, next) {
   }
 
   const statusCode = error.statusCode || 500;
-  const code = error.code || "INTERNAL_ERROR";
-  const message = error.isOperational ? error.message : "Internal server error";
+  const isParserError = error.type === "entity.parse.failed" || error.type === "entity.too.large";
+  const isOperational = error.isOperational || isParserError;
+  const code = error.code || (isParserError ? "INVALID_REQUEST_BODY" : "INTERNAL_ERROR");
+  const message = isOperational ? error.message : "Internal server error";
 
-  if (!error.isOperational) {
+  if (!isOperational) {
     console.error(error);
   }
 
@@ -17,6 +19,12 @@ function errorHandler(error, req, res, next) {
     success: false,
     message,
     code,
+    error: {
+      code,
+      message,
+      details: error.details || null,
+      requestId: req.id || null,
+    },
   };
 
   if (!env.isProduction && error.stack) {

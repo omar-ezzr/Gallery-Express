@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import apiClient, { getApiError } from "../../api/client";
 import { Nav } from "../nav/nav";
+import { PostCard } from "../explore/PostCard";
 import style from "./boards.module.css";
 
 export function BoardDetail() {
@@ -9,7 +10,6 @@ export function BoardDetail() {
     const [boardData, setBoardData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
-    const navigate = useNavigate();
 
     useEffect(() => {
         let ignore = false;
@@ -27,9 +27,6 @@ export function BoardDetail() {
                 if (!ignore) {
                     setErrorMessage(message);
                 }
-                if (error?.response?.status === 401) {
-                    navigate("/Login");
-                }
             } finally {
                 if (!ignore) {
                     setLoading(false);
@@ -42,7 +39,7 @@ export function BoardDetail() {
         return () => {
             ignore = true;
         };
-    }, [id, navigate]);
+    }, [id]);
 
     async function removeSavedPost(postId) {
         try {
@@ -55,6 +52,9 @@ export function BoardDetail() {
             setErrorMessage(getApiError(error, "Failed to remove saved post"));
         }
     }
+
+    const currentUserId = typeof window !== "undefined" ? localStorage.getItem("userID") || "" : "";
+    const canModify = boardData?.board?.ownerId === currentUserId;
 
     return (
         <div className={style.page}>
@@ -79,23 +79,14 @@ export function BoardDetail() {
                         {!boardData.savedPosts.length ? (
                             <div className={style.stateCard}>No posts saved to this board yet.</div>
                         ) : (
-                            <div className={style.savedGrid}>
+                            <div className={style.savedMasonry}>
                                 {boardData.savedPosts.map((savedItem) => (
-                                    <div key={savedItem._id} className={style.savedCard}>
+                                    <div key={savedItem._id} className={style.savedItem}>
                                         {savedItem.post ? (
                                             <>
-                                                <img
-                                                    className={style.savedImage}
-                                                    src={`/explore/${savedItem.post.articleImage}`}
-                                                    alt={savedItem.post.description}
-                                                />
-                                                <div className={style.savedContent}>
-                                                    <h2 className={style.savedTitle}>{savedItem.post.name}</h2>
-                                                    <p className={style.savedDescription}>{savedItem.post.description}</p>
+                                                <PostCard post={savedItem.post} />
+                                                {canModify ? (
                                                     <div className={style.savedActions}>
-                                                        <Link className={style.secondaryAction} to={`/posts/${savedItem.post._id}`}>
-                                                            View post
-                                                        </Link>
                                                         <button
                                                             type="button"
                                                             className={style.removeButton}
@@ -104,7 +95,7 @@ export function BoardDetail() {
                                                             Remove
                                                         </button>
                                                     </div>
-                                                </div>
+                                                ) : null}
                                             </>
                                         ) : (
                                             <div className={style.savedContent}>

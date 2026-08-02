@@ -1,0 +1,149 @@
+.page {
+    min-height: 100vh;
+    background: #f7f4ee;
+}
+
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(180deg, #10212d, #173346);
+}
+
+.container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+.stateCard,
+.profileHeader,
+.boardCard {
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(16, 33, 45, 0.08);
+    box-shadow: 0 14px 34px rgba(16, 33, 45, 0.07);
+}
+
+.stateCard {
+    padding: 1.2rem;
+}
+
+.profileHeader {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: center;
+    padding: 1.4rem;
+}
+
+.avatar,
+.avatarFallback {
+    width: 7rem;
+    height: 7rem;
+    border-radius: 999px;
+}
+
+.avatar {
+    object-fit: cover;
+}
+
+.avatarFallback {
+    display: inline-grid;
+    place-items: center;
+    background: #10212d;
+    color: #fff;
+    font-size: 2.4rem;
+    font-weight: 800;
+}
+
+.profileCopy {
+    min-width: 0;
+}
+
+.profileCopy h1 {
+    margin: 0;
+    color: #10212d;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.username,
+.instagram,
+.bio {
+    color: #5d6972;
+}
+
+.username {
+    margin: 0.35rem 0;
+    font-weight: 800;
+}
+
+.instagram {
+    display: inline-flex;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.bio {
+    max-width: 720px;
+    line-height: 1.7;
+}
+
+.section {
+    margin-top: 1.6rem;
+}
+
+.section h2 {
+    color: #10212d;
+}
+
+.postGrid {
+    column-count: 4;
+    column-gap: 1rem;
+}
+
+.boardGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.boardCard {
+    display: block;
+    padding: 1rem;
+    color: #10212d;
+    text-decoration: none;
+}
+
+.boardCard span {
+    color: #8d5c12;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.boardCard h3 {
+    margin: 0.45rem 0;
+}
+
+.boardCard p {
+    margin: 0;
+    color: #5d6972;
+}
+
+@media only screen and (max-width: 900px) {
+    .postGrid {
+        column-count: 2;
+    }
+}
+
+@media only screen and (max-width: 620px) {
+    .profileHeader {
+        grid-template-columns: 1fr;
+    }
+
+    .postGrid {
+        column-count: 1;
+    }
+}

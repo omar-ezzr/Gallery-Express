@@ -1,0 +1,105 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(8, 16, 22, 0.62);
+}
+
+.dialog {
+    width: min(100%, 520px);
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    border-radius: 18px;
+    background: #fff;
+    color: #10212d;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+    padding: 1.2rem;
+    outline: none;
+}
+
+.dialog:focus-visible {
+    box-shadow: 0 0 0 4px rgba(63, 123, 150, 0.35), 0 24px 70px rgba(0, 0, 0, 0.24);
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.closeButton {
+    display: inline-grid;
+    place-items: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border: 0;
+    border-radius: 999px;
+    background: #eef2f4;
+    color: #10212d;
+    cursor: pointer;
+}
+
+.message {
+    margin: 1rem 0 0;
+    color: #50606b;
+    line-height: 1.65;
+}
+
+.error {
+    margin: 1rem 0 0;
+    padding: 0.8rem;
+    border-radius: 12px;
+    background: #fde8e8;
+    color: #9b2c2c;
+    font-weight: 700;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.2rem;
+}
+
+.primaryButton,
+.secondaryButton {
+    min-height: 2.65rem;
+    border-radius: 999px;
+    padding: 0.72rem 1rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.primaryButton {
+    border: 0;
+    background: #10212d;
+    color: #fff;
+}
+
+.secondaryButton {
+    border: 1px solid rgba(16, 33, 45, 0.12);
+    background: #fff;
+    color: #10212d;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media only screen and (max-width: 520px) {
+    .actions {
+        display: grid;
+    }
+}

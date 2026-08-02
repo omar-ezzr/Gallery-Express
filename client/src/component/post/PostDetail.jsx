@@ -4,13 +4,18 @@ import apiClient, { getApiError } from "../../api/client";
 import { Nav } from "../nav/nav";
 import { SaveToBoardButton } from "../boards/SaveToBoardButton";
 import { MarketplaceActions } from "../marketplace/MarketplaceActions";
+import { PostCard } from "../explore/PostCard";
+import { PostDownloadModal } from "../explore/PostDownloadModal";
+import { buildInstagramUrl } from "../../config/externalLinks";
 import style from "./post-detail.module.css";
 
 export function PostDetail() {
     const { id } = useParams();
     const [post, setPost] = useState(null);
+    const [relatedPosts, setRelatedPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
+    const [selectedDownloadPost, setSelectedDownloadPost] = useState(null);
 
     useEffect(() => {
         let ignore = false;
@@ -23,6 +28,19 @@ export function PostDetail() {
 
                 if (!ignore) {
                     setPost(response.data);
+                }
+
+                const relatedResponse = await apiClient.get("/posts", {
+                    params: {
+                        city: response.data.city || response.data.name || undefined,
+                        category: response.data.category || undefined,
+                        page: 1,
+                        limit: 6,
+                    },
+                });
+
+                if (!ignore) {
+                    setRelatedPosts((relatedResponse.data?.posts || []).filter((item) => item._id !== id));
                 }
             } catch (error) {
                 if (!ignore) {
@@ -55,28 +73,88 @@ export function PostDetail() {
                 {!loading && errorMessage ? <div className={style.stateCard}>{errorMessage}</div> : null}
 
                 {!loading && !errorMessage && post ? (
-                    <div className={style.detailCard}>
-                        <div className={style.imagePane}>
-                            <img className={style.image} src={`/explore/${post.articleImage}`} alt={post.description} />
-                        </div>
-                        <aside className={style.content}>
-                            <div className={style.header}>
-                                <div>
-                                    <p className={style.eyebrow}>Photo detail</p>
-                                    <h1 className={style.title}>{post.name}</h1>
+                    <>
+                        <div className={style.detailCard}>
+                            <div className={style.imagePane}>
+                                <img className={style.image} src={`/explore/${post.previewImagePath || post.articleImage}`} alt={post.description || post.title} />
+                            </div>
+                            <aside className={style.content}>
+                                <div className={style.header}>
+                                    <div>
+                                        <p className={style.eyebrow}>Photo detail</p>
+                                        <h1 className={style.title}>{post.title || post.city || post.name}</h1>
+                                        <p className={style.location}>{post.city || post.name}{post.category ? ` / ${post.category}` : ""}</p>
+                                    </div>
+                                    <SaveToBoardButton postId={post._id} />
                                 </div>
-                                <SaveToBoardButton postId={post._id} />
-                            </div>
 
-                            <p className={style.description}>{post.description}</p>
-                            <MarketplaceActions post={post} />
+                                {post.owner ? (
+                                    <div className={style.ownerCard}>
+                                        {post.owner.avatarUrl ? (
+                                            <img className={style.ownerAvatar} src={post.owner.avatarUrl} alt="" />
+                                        ) : (
+                                            <span className={style.ownerAvatarFallback}>{(post.owner.displayName || post.owner.username || "S").slice(0, 1).toUpperCase()}</span>
+                                        )}
+                                        <div className={style.ownerText}>
+                                            <Link className={style.ownerName} to={`/users/${post.owner._id}`}>
+                                                {post.owner.displayName || post.owner.username}
+                                            </Link>
+                                            {buildInstagramUrl(post.owner.instagramUsername) ? (
+                                                <a
+                                                    className={style.ownerHandle}
+                                                    href={buildInstagramUrl(post.owner.instagramUsername)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    @{post.owner.instagramUsername}
+                                                </a>
+                                            ) : (
+                                                <Link className={style.ownerHandle} to={`/users/${post.owner._id}`}>@{post.owner.username}</Link>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : null}
 
-                            <div className={style.stats}>
-                                <span><i className='bx bx-like'></i> {post.LIKE || 0}</span>
-                                <span><i className='bx bx-heart'></i> {post.Heart || 0}</span>
-                            </div>
-                        </aside>
-                    </div>
+                                <p className={style.description}>{post.description}</p>
+
+                                {Array.isArray(post.tags) && post.tags.length ? (
+                                    <div className={style.tags}>
+                                        {post.tags.map((tag) => <span key={tag}>#{tag}</span>)}
+                                    </div>
+                                ) : null}
+
+                                <button type="button" className={style.previewButton} onClick={() => setSelectedDownloadPost(post)}>
+                                    Download preview
+                                </button>
+
+                                <div id="marketplace" className={style.marketplaceAnchor}>
+                                    <MarketplaceActions post={post} />
+                                </div>
+
+                                <div className={style.stats}>
+                                    <span><i className='bx bx-like'></i> {post.reactionCount ?? post.LIKE ?? 0}</span>
+                                    <span><i className='bx bx-heart'></i> {post.reactionCount ?? post.Heart ?? 0}</span>
+                                </div>
+                            </aside>
+                        </div>
+
+                        {relatedPosts.length ? (
+                            <section className={style.related}>
+                                <h2>Related posts</h2>
+                                <div className={style.relatedGrid}>
+                                    {relatedPosts.map((item) => (
+                                        <PostCard key={item._id} post={item} onRequestDownload={setSelectedDownloadPost} />
+                                    ))}
+                                </div>
+                            </section>
+                        ) : null}
+
+                        <PostDownloadModal
+                            open={Boolean(selectedDownloadPost)}
+                            post={selectedDownloadPost}
+                            onClose={() => setSelectedDownloadPost(null)}
+                        />
+                    </>
                 ) : null}
             </div>
         </div>

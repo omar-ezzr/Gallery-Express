@@ -1,11 +1,12 @@
 import { useState   } from 'react';
 import { useCookies } from 'react-cookie';
 import classes from './singIn.module.css';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '../../api/client';
 
 export function SingIn(){
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
 const body =[classes.body].join(' ')
     const[username,setUsernam]=useState("")
@@ -31,7 +32,7 @@ const onSubmit = async(e)=>{
 
     setCookies("token",respons.data.token);
     window.localStorage.setItem("userID", userId);
-    navigate("/");
+    navigate(searchParams.get("redirect") || "/");
   } catch (error) {
     setErrorMessage(error.response?.data?.message || "Login failed");
   }

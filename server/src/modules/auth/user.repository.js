@@ -1,15 +1,12 @@
-const User = require("./user.model");
+const identity = require("../identity");
 
-function findByUsername(username, includePassword = false) {
-  const query = User.findOne({ username });
-  return includePassword ? query.select("+password") : query;
-}
-
-function createUser(data) {
-  return User.create(data);
-}
+/**
+ * @deprecated Compatibility adapter.
+ * Canonical behavior lives in the Identity application layer.
+ */
 
 module.exports = {
-  findByUsername,
-  createUser,
+  findPublicById: identity.getUserById,
+  findPublicByIds: identity.getUsersByIds,
+  findPublicByUsernameRegex: identity.getUsersByUsernameSearch,
 };

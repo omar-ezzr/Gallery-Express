@@ -1,46 +1,33 @@
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-const { env } = require("../../config/env");
-const AppError = require("../../shared/errors/AppError");
-const userRepository = require("./user.repository");
+const identity = require("../identity");
 
+/**
+ * @deprecated Compatibility adapter.
+ * Canonical behavior lives in the Identity application layer.
+ */
 async function register({ username, password }) {
-  const existingUser = await userRepository.findByUsername(username);
-
-  if (existingUser) {
-    throw new AppError("user already exists!", 409, "USER_ALREADY_EXISTS");
-  }
-
-  const saltRounds = env.isTest ? 4 : 15;
-  const hashPassword = bcrypt.hashSync(password, saltRounds);
-  await userRepository.createUser({
-    username,
-    password: hashPassword,
-  });
-
-  return { message: "Admin created succefulty" };
+  const result = await identity.registerUser({ username, password });
+  return { message: result.message };
 }
 
 async function login({ username, password }) {
-  const user = await userRepository.findByUsername(username, true);
+  const result = await identity.authenticateUser({ username, password });
+  // TODO(Phase 3 cleanup): remove adminID after frontend clients have migrated to userId.
+  return { ...result, adminID: result.userId };
+}
 
-  if (!user) {
-    throw new AppError("Password or username is not correct!", 401, "INVALID_CREDENTIALS");
-  }
+function getPublicProfile(userId, viewerId = "") {
+  return identity.getPublicProfile(userId, viewerId);
+}
 
-  const isPasswordValid = await bcrypt.compare(password, user.password);
-
-  if (!isPasswordValid) {
-    throw new AppError("Password or username is not correct!", 401, "INVALID_CREDENTIALS");
-  }
-
-  const userId = user._id.toString();
-  const token = jwt.sign({ id: userId }, env.secret);
-
-  return { token, adminID: userId, userId };
+function updateMyProfile(userId, data) {
+  return identity.updateMyProfile(userId, data);
 }
 
 module.exports = {
   register,
   login,
+  getPublicProfile,
+  updateMyProfile,
+  normalizeInstagramUsername: identity.normalizeInstagramUsername,
+  sanitizeUser: identity.sanitizeUser,
 };

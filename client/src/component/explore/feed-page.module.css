@@ -13,81 +13,40 @@
 }
 
 .main {
-    max-width: 1760px;
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
-    padding: clamp(1.4rem, 3vw, 3rem) clamp(1rem, 3vw, 2.5rem) 3.5rem;
-}
-
-.hero {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.25rem;
-    margin-bottom: 1.35rem;
-}
-
-.eyebrow {
-    margin: 0 0 0.5rem;
-    color: #8d5c12;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-
-.title {
-    margin: 0;
-    color: #10212d;
-    font-size: clamp(2.35rem, 6vw, 5.4rem);
-    line-height: 1.08;
-    letter-spacing: 0;
-}
-
-.description {
-    max-width: 720px;
-    margin: 0.75rem 0 0;
-    color: #5e6b74;
-    font-size: clamp(1rem, 1.35vw, 1.16rem);
-    line-height: 1.65;
-}
-
-.primaryAction {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    min-height: 3rem;
-    padding: 0.85rem 1.25rem;
-    border-radius: 999px;
-    text-decoration: none;
-    font-weight: 700;
-    background: #10212d;
-    color: #fff;
-    box-shadow: 0 14px 28px rgba(16, 33, 45, 0.18);
-    transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
-}
-
-.primaryAction:hover {
-    background: #193347;
-    transform: translateY(-1px);
-    box-shadow: 0 18px 34px rgba(16, 33, 45, 0.2);
+    padding: 0.75rem clamp(1.5rem, 2.6vw, 2.25rem) 2rem;
 }
 
 .toolbar {
     position: sticky;
-    top: 84px;
+    top: 74px;
     z-index: 8;
     display: grid;
-    grid-template-columns: minmax(280px, 1fr) auto;
-    gap: 0.85rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
     align-items: center;
-    margin-bottom: 1.4rem;
-    padding: 0.72rem;
+    margin-bottom: 0.75rem;
+    padding: 0.625rem 0.875rem;
     border: 1px solid rgba(16, 33, 45, 0.08);
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 18px 44px rgba(16, 33, 45, 0.09);
-    backdrop-filter: blur(18px);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 18px rgba(16, 33, 45, 0.05);
+    backdrop-filter: blur(10px);
+}
+
+.filterGrid {
+    display: grid;
+    grid-template-columns:
+        minmax(240px, 1.5fr)
+        minmax(150px, 0.8fr)
+        minmax(150px, 0.9fr)
+        minmax(150px, 0.9fr)
+        minmax(140px, 0.7fr)
+        auto;
+    gap: 0.6rem;
+    align-items: end;
 }
 
 .searchBar {
@@ -99,10 +58,10 @@
 
 .searchIcon {
     position: absolute;
-    left: 1rem;
+    left: 0.8rem;
     display: inline-flex;
     color: #7b8790;
-    font-size: 1.25rem;
+    font-size: 1.05rem;
     pointer-events: none;
 }
 
@@ -120,15 +79,73 @@
 
 .searchInput {
     width: 100%;
-    min-height: 3.2rem;
-    padding: 0.9rem 1rem 0.9rem 2.85rem;
-    border-radius: 999px;
+    min-height: 2.375rem;
+    padding: 0.55rem 0.8rem 0.55rem 2.25rem;
+    border-radius: 10px;
     border: 1px solid rgba(16, 33, 45, 0.1);
     background: #fff;
-    font-size: 1rem;
+    font-size: 0.92rem;
     color: #10212d;
     outline: none;
     transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.compactField {
+    display: grid;
+    gap: 0.22rem;
+    color: #4e5d67;
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.compactField input,
+.compactField select {
+    width: 100%;
+    min-height: 2.375rem;
+    border-radius: 10px;
+    border: 1px solid rgba(16, 33, 45, 0.1);
+    background: #fff;
+    color: #10212d;
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.52rem 0.75rem;
+    outline: none;
+}
+
+.compactField input:focus,
+.compactField select:focus {
+    border-color: rgba(16, 33, 45, 0.35);
+    box-shadow: 0 0 0 4px rgba(16, 33, 45, 0.08);
+}
+
+.resetButton {
+    min-height: 2.375rem;
+    border: 1px solid rgba(16, 33, 45, 0.1);
+    border-radius: 10px;
+    padding: 0.52rem 0.8rem;
+    background: #f4f1ea;
+    color: #10212d;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 180ms ease, transform 180ms ease;
+}
+
+.mobileFilterButton {
+    display: none;
+    min-height: 2.375rem;
+    border: 1px solid rgba(16, 33, 45, 0.1);
+    border-radius: 10px;
+    padding: 0.52rem 0.8rem;
+    background: #10212d;
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.resetButton:hover {
+    background: #e9e2d7;
+    transform: translateY(-1px);
 }
 
 .searchInput:focus {
@@ -141,16 +158,18 @@
     align-items: center;
     gap: 0.45rem;
     overflow-x: auto;
-    padding: 0.1rem;
+    padding: 0;
 }
 
 .filterPill {
     border: 0;
     border-radius: 999px;
-    padding: 0.78rem 1rem;
+    min-height: 2.125rem;
+    padding: 0.38rem 0.72rem;
     background: #f1eee7;
     color: #344651;
     font-weight: 700;
+    font-size: 0.86rem;
     white-space: nowrap;
     cursor: pointer;
     transition: background 180ms ease, color 180ms ease, transform 180ms ease;
@@ -167,15 +186,18 @@
 }
 
 @media only screen and (max-width: 860px) {
-    .hero {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
     .toolbar {
         position: static;
         grid-template-columns: 1fr;
-        border-radius: 24px;
+        border-radius: 12px;
+    }
+
+    .filterGrid {
+        grid-template-columns: minmax(220px, 1fr) minmax(150px, 0.65fr);
+    }
+
+    .resetButton {
+        width: 100%;
     }
 }
 
@@ -185,18 +207,56 @@
     }
 
     .main {
-        padding: 1rem;
+        padding: 0.625rem 0.75rem 2rem;
     }
 
-    .title {
-        font-size: clamp(2.15rem, 12vw, 3.4rem);
-    }
-
-    .primaryAction {
-        width: 100%;
+    .toolbar {
+        gap: 0.45rem;
+        margin-bottom: 0.65rem;
+        padding: 0.625rem;
     }
 
     .filterPills {
         padding-bottom: 0.2rem;
+    }
+
+    .filterGrid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.5rem;
+    }
+
+    .searchBar {
+        min-width: 0;
+    }
+
+    .mobileFilterButton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .secondaryFilter {
+        display: none;
+    }
+
+    .mobileFilterOpen {
+        display: grid;
+    }
+
+    .resetButton.mobileFilterOpen {
+        display: inline-flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .filterPills {
+        gap: 0.4rem;
+        padding-bottom: 0;
+    }
+
+    .filterPill {
+        min-height: 2rem;
+        padding: 0.34rem 0.65rem;
+        font-size: 0.82rem;
     }
 }

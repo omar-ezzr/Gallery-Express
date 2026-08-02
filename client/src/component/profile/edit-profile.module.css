@@ -1,0 +1,99 @@
+.page {
+    min-height: 100vh;
+    background: #f7f4ee;
+}
+
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(180deg, #10212d, #173346);
+}
+
+.container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.formCard {
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid rgba(16, 33, 45, 0.08);
+    box-shadow: 0 14px 34px rgba(16, 33, 45, 0.07);
+    padding: 1.4rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.4rem;
+    color: #8d5c12;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.formCard h1 {
+    margin: 0;
+    color: #10212d;
+}
+
+.form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.2rem;
+}
+
+.label {
+    display: grid;
+    gap: 0.42rem;
+    color: #10212d;
+    font-weight: 800;
+}
+
+.label input,
+.label textarea {
+    width: 100%;
+    border: 1px solid rgba(16, 33, 45, 0.14);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    font: inherit;
+}
+
+.label textarea {
+    resize: vertical;
+}
+
+.primaryButton {
+    border: 0;
+    border-radius: 999px;
+    background: #10212d;
+    color: #fff;
+    padding: 0.9rem 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.primaryButton:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.error,
+.success {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    font-weight: 800;
+}
+
+.error {
+    background: #fde8e8;
+    color: #9b2c2c;
+}
+
+.success {
+    background: #e6f6ee;
+    color: #22633e;
+}

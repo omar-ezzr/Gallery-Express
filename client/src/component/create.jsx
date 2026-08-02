@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient, { getApiError, hasAuthToken } from '../api/client';
+import { POST_CATEGORIES } from '../config/postCategories';
 import './create.css'
 
 
 function Create() {
-const [name,setName]=useState("");
+const [title,setTitle]=useState("");
+const [city,setCity]=useState("");
 const [description,setDescription]=useState("");
+const [category,setCategory]=useState("");
+const [tags,setTags]=useState("");
 const [isForSale, setIsForSale] = useState(false);
 const [price, setPrice] = useState("");
 const [currency, setCurrency] = useState("MAD");
@@ -40,7 +44,10 @@ const HundelSubmit  = async (e) =>{
 
   formData.append("description",description)  
   formData.append("articleImage",fileName)  
-  formData.append("name",name)  
+  formData.append("title",title)  
+  formData.append("city",city)  
+  formData.append("category",category)  
+  formData.append("tags",tags)  
   formData.append("isForSale", isForSale)
   formData.append("price", price || "0")
   formData.append("currency", currency)
@@ -48,8 +55,11 @@ const HundelSubmit  = async (e) =>{
   
   try {
     await apiClient.post(`/createPost`,formData);
-    setName("");
+    setTitle("");
+    setCity("");
     setDescription("");
+    setCategory("");
+    setTags("");
     setFileName("");
     setIsForSale(false);
     setPrice("");
@@ -77,8 +87,20 @@ const HundelSubmit  = async (e) =>{
 
           <div className="form-grid">
             <label className="field">
+              <span className="input-label">Title</span>
+              <input
+                className="input-field"
+                value={title}
+                onChange={e=>setTitle(e.target.value)}
+                maxLength={120}
+                placeholder="Blue hour over Hassan Tower"
+                required
+              />
+            </label>
+
+            <label className="field">
               <span className="input-label">City</span>
-              <select className="input-field" value={name} onChange={e=>setName(e.target.value)} required>
+              <select className="input-field" value={city} onChange={e=>setCity(e.target.value)} required>
                 <option value="">Select the city</option>
                 <option value="Rabat">Rabat</option>
                 <option value="Casa">Casa</option>
@@ -88,6 +110,28 @@ const HundelSubmit  = async (e) =>{
                 <option value="Dakhla">Dakhla</option>
                 <option value="Agadir">Agadir</option>
               </select>
+            </label>
+
+            <label className="field">
+              <span className="input-label">Category</span>
+              <select className="input-field" value={category} onChange={e=>setCategory(e.target.value)} required>
+                <option value="">Select a category</option>
+                {POST_CATEGORIES.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="field">
+              <span className="input-label">Tags</span>
+              <input
+                className="input-field"
+                value={tags}
+                onChange={e=>setTags(e.target.value)}
+                maxLength={180}
+                placeholder="sunset, morocco, architecture"
+              />
+              <span className="field-note">Separate tags with commas. Leading # is okay.</span>
             </label>
 
             <label className="field field-full">

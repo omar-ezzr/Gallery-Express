@@ -17,6 +17,15 @@ client/.env
 server/.env
 
 # Runtime uploads/private files
+client/public/explore/*
+!client/public/explore/1784655999724-b62ececdd7405dec.png
+!client/public/explore/1784656034250-b6e48c09159541fa.png
+!client/public/explore/marrakech2.jpg
+!client/public/explore/pexels-idriss-meliani-10203425.jpg
+!client/public/explore/pexels-moussa-idrissi-9208230.jpg
+!client/public/explore/pexels-nazih-ilyass-5743008.jpg
+!client/public/explore/pexels-zakaria-faizi-4359017.jpg
+!client/public/explore/tanger.jpg
 server/private/uploads/originals/*
 !server/private/uploads/originals/.gitkeep
 
@@ -30,3 +39,4 @@ yarn-error.log*
 .DS_Store
 .vscode/
 .idea/
+Project.zip
