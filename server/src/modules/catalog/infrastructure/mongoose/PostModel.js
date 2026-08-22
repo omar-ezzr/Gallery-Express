@@ -54,7 +54,7 @@ const PostSchema = new Schema({
     required: true,
     index: true,
   },
-  reactionCount: {
+  heartCount: {
     type: Number,
     default: 0,
     min: 0,
@@ -101,6 +101,6 @@ PostSchema.index({ city: 1, createdAt: -1 });
 PostSchema.index({ category: 1, createdAt: -1 });
 PostSchema.index({ userID: 1 });
 PostSchema.index({ ownerId: 1, createdAt: -1 });
-PostSchema.index({ reactionCount: -1, createdAt: -1 });
+PostSchema.index({ heartCount: -1, createdAt: -1 });
 
 module.exports = models.Post || model("Post", PostSchema);

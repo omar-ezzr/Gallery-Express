@@ -33,7 +33,7 @@ const listPostsQuerySchema = z.object({
   creatorId: objectId.optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),
-  sort: z.enum(["newest", "oldest", "mostLiked", "mostSaved"]).default("newest"),
+  sort: z.enum(["newest", "oldest", "mostFavorited", "mostLiked", "mostSaved"]).default("newest"),
 }).partial().transform((value) => ({
   city: value.city,
   search: value.search,
@@ -43,7 +43,7 @@ const listPostsQuerySchema = z.object({
   creatorId: value.creatorId,
   page: value.page || 1,
   limit: value.limit || 12,
-  sort: value.sort || "newest",
+  sort: value.sort === "mostLiked" ? "mostFavorited" : value.sort || "newest",
 }));
 
 const createPostBodySchema = z.object({

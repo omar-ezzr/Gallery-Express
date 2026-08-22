@@ -1,10 +1,5 @@
 const catalogModule = require("../../index");
 
-async function listLegacyPosts(req, res) {
-  const posts = await catalogModule.listLegacyPosts(req.city, req.user?.id || "");
-  return res.json(posts);
-}
-
 async function listPosts(req, res) {
   const result = await catalogModule.listPosts({ ...req.query, viewerId: req.user?.id || "" });
   return res.json(result);
@@ -25,7 +20,6 @@ async function createPost(req, res) {
 }
 
 module.exports = {
-  listLegacyPosts,
   listPosts,
   getPost,
   createPost,

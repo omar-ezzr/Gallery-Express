@@ -42,14 +42,10 @@ module.exports = {
   postExists(postId) {
     return catalogService.postExists(postId);
   },
-  updatePostReactionCount(postId, delta) {
-    return catalogService.updatePostReactionCount(postId, delta);
-  },
-  reconcilePostReactionCount(postId, reactionCount) {
-    return catalogService.reconcilePostReactionCount(postId, reactionCount);
+  reconcilePostHeartCount(postId, heartCount) {
+    return catalogService.reconcilePostHeartCount(postId, heartCount);
   },
   listPosts: catalogService.listPosts,
-  listLegacyPosts: catalogService.listLegacyPosts,
   getPost: catalogService.getPost,
   getFeedConnection: catalogService.getFeedConnection,
   enrichPostsWithOwners(posts, viewerId) {

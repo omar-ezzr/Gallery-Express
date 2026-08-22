@@ -1,13 +1,16 @@
 const MongoReactionRepository = require("./infrastructure/mongoose/repositories/MongoReactionRepository");
-const createAddReaction = require("./application/commands/AddReaction");
-const createRemoveReaction = require("./application/commands/RemoveReaction");
+const createToggleHeart = require("./application/commands/ToggleHeart");
 const createGetReactionSummary = require("./application/queries/GetReactionSummary");
 const catalogApi = require("../catalog");
 
 const reactionRepository = new MongoReactionRepository();
+const toggleHeart = createToggleHeart({ reactionRepository, catalogApi });
+const getReactionSummary = createGetReactionSummary({ reactionRepository });
 
 module.exports = {
-  addReaction: createAddReaction({ reactionRepository, catalogApi }),
-  removeReaction: createRemoveReaction({ reactionRepository, catalogApi }),
-  getReactionSummary: createGetReactionSummary({ reactionRepository }),
+  toggleHeart,
+  getReactionSummary,
+  getReactionSummariesByPostIds(postIds, currentUserId = "") {
+    return reactionRepository.getSummariesByPostIds(postIds, currentUserId);
+  },
 };

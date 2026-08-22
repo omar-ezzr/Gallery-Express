@@ -9,7 +9,7 @@ class Post {
     this.previewImagePath = data.previewImagePath;
     this.originalFilePath = data.originalFilePath;
     this.ownerId = data.ownerId;
-    this.reactionCount = data.reactionCount || 0;
+    this.heartCount = data.heartCount || 0;
     this.price = data.price || 0;
     this.currency = data.currency || "MAD";
     this.isForSale = Boolean(data.isForSale);

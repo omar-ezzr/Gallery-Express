@@ -3,9 +3,19 @@ class Reaction {
     this.id = data.id;
     this.userId = data.userId;
     this.postId = data.postId;
-    this.type = data.type || "like";
     this.createdAt = data.createdAt;
     this.updatedAt = data.updatedAt;
+  }
+
+  static create(data) {
+    return new Reaction(data);
+  }
+
+  remove() {
+    return {
+      userId: this.userId,
+      postId: this.postId,
+    };
   }
 }
 

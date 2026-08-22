@@ -17,7 +17,7 @@ afterAll(async () => {
 test("post resolves owner, reaction summary, listing, and hides private fields", async () => {
   const owner = await registerAndLogin(app, "owner");
   const post = await createPost(app, owner.token, { city: "Rabat", price: 75, isForSale: true });
-  await require("supertest")(app).put(`/updateLIKE/${post._id}`).set("Authorization", `Bearer ${owner.token}`).expect(200);
+  await require("supertest")(app).put(`/reactions/${post._id}/heart`).set("Authorization", `Bearer ${owner.token}`).expect(200);
 
   const response = await graphQL(app, `
     query Post($id: ID!) {
@@ -27,7 +27,7 @@ test("post resolves owner, reaction summary, listing, and hides private fields",
         description
         previewUrl
         owner { id username }
-        reactionSummary { count reactedByCurrentUser }
+        reactionSummary { heartCount reactedByCurrentUser }
         listing { isForSale amountMinor currency licenceType }
         createdAt
         updatedAt
@@ -37,10 +37,40 @@ test("post resolves owner, reaction summary, listing, and hides private fields",
 
   expect(response.body.errors).toBeUndefined();
   expect(response.body.data.post.owner.username).toBe("owner");
-  expect(response.body.data.post.reactionSummary).toEqual({ count: 1, reactedByCurrentUser: true });
+  expect(response.body.data.post.reactionSummary).toEqual({
+    heartCount: 1,
+    reactedByCurrentUser: true,
+  });
   expect(response.body.data.post.listing.amountMinor).toBe(7500);
   expect(JSON.stringify(response.body.data)).not.toContain("originalFilePath");
   expect(JSON.stringify(response.body.data)).not.toContain("passwordHash");
+});
+
+test("reaction summary exposes anonymous counts and user-specific heart state", async () => {
+  const owner = await registerAndLogin(app, "owner");
+  const other = await registerAndLogin(app, "other");
+  const post = await createPost(app, owner.token, { city: "Rabat" });
+
+  await require("supertest")(app).put(`/reactions/${post._id}/heart`).set("Authorization", `Bearer ${owner.token}`).expect(200);
+
+  const query = `
+    query Post($id: ID!) {
+      post(id: $id) {
+        reactionSummary { heartCount reactedByCurrentUser }
+      }
+    }
+  `;
+
+  const anonymous = await graphQL(app, query, { id: post._id }).expect(200);
+  expect(anonymous.body.data.post.reactionSummary).toEqual({
+    heartCount: 1,
+    reactedByCurrentUser: false,
+  });
+
+  const reacted = await graphQL(app, query, { id: post._id }, owner.token).expect(200);
+  const unreacted = await graphQL(app, query, { id: post._id }, other.token).expect(200);
+  expect(reacted.body.data.post.reactionSummary).toEqual({ heartCount: 1, reactedByCurrentUser: true });
+  expect(unreacted.body.data.post.reactionSummary).toEqual({ heartCount: 1, reactedByCurrentUser: false });
 });
 
 test("missing post returns null", async () => {

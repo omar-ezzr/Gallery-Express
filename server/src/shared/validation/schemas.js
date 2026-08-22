@@ -9,7 +9,6 @@ const username = z.string().trim().min(1, "username is required").max(80).transf
 const password = z.string().min(6, "password must be at least 6 characters").max(256);
 const role = z.enum(["user", "creator", "admin"]);
 const accountStatus = z.enum(["active", "suspended", "disabled"]);
-const reactionType = z.enum(["like"]);
 const currency = z.enum(["MAD"]);
 const moneyMinor = z.coerce.number().int().min(0);
 const orderStatus = z.enum(["pending", "payment_processing", "paid", "licence_granted", "failed", "cancelled", "refunded"]);
@@ -22,7 +21,6 @@ module.exports = {
   password,
   role,
   accountStatus,
-  reactionType,
   currency,
   moneyMinor,
   orderStatus,

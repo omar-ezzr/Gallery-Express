@@ -8,6 +8,8 @@ const defaultMigrations = [
   require("./migrations/003-migrate-reaction-counters"),
   require("./migrations/004-migrate-board-object-ids"),
   require("./migrations/005-migrate-purchases-to-orders"),
+  require("./migrations/006-single-choice-reactions"),
+  require("./migrations/007-heart-only-reactions"),
 ];
 
 function parseArgs(argv) {

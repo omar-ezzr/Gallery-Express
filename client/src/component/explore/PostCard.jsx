@@ -1,9 +1,18 @@
 import { Link } from "react-router-dom";
-import apiClient, { getApiError } from "../../api/client";
+import { getApiError, toggleHeart as toggleHeartRequest } from "../../api/client";
 import { SaveToBoardButton } from "../boards/SaveToBoardButton";
 import { CANVA_EDITOR_URL, buildInstagramUrl } from "../../config/externalLinks";
 import style from "./post-card.module.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+function getReactionSummary(post) {
+    const heartCount = Number(post?.heartCount ?? post?.Heart ?? 0);
+
+    return {
+        heartCount: Number.isFinite(heartCount) ? heartCount : 0,
+        reactedByCurrentUser: Boolean(post?.reactedByCurrentUser),
+    };
+}
 
 function getPreviewImage(post) {
     return post?.previewImageUrl || post?.previewImagePath || post?.articleImage || "";
@@ -24,9 +33,13 @@ function buildPreviewSrc(previewImage) {
 export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [isUpdating, setIsUpdating] = useState(false);
-    const [liked, setLiked] = useState(false);
-    const [hearted, setHearted] = useState(false);
+    const [reactionSummary, setReactionSummary] = useState(() => getReactionSummary(post));
+    const [heartPopKey, setHeartPopKey] = useState(0);
     const [imageFailed, setImageFailed] = useState(false);
+
+    useEffect(() => {
+        setReactionSummary(getReactionSummary(post));
+    }, [post]);
 
     if (!post) {
         return null;
@@ -42,7 +55,6 @@ export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
     const ownerProfileUrl = owner._id ? `/users/${owner._id}` : "";
     const altText = post.description || `${title} photo`;
     const numericPrice = Number(post.price);
-    const reactionCount = post.reactionCount ?? post.LIKE ?? 0;
     const hasValidPrice = post.isForSale && Number.isFinite(numericPrice) && numericPrice > 0;
     const formattedPrice = hasValidPrice
         ? `${numericPrice.toLocaleString("en-US")} ${post.currency || "MAD"}`
@@ -63,13 +75,22 @@ export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
         onRequestDownload?.(post);
     }
 
-    async function updateReaction(routeName, toggleSetter) {
+    async function toggleHeart() {
         try {
             setIsUpdating(true);
             setErrorMessage("");
-            const response = await apiClient.put(`/${routeName}/${post._id}`);
-            toggleSetter((current) => !current);
-            onReactionUpdate?.(response.data);
+            const wasActive = reactionSummary.reactedByCurrentUser;
+            const response = await toggleHeartRequest(post._id);
+            const nextSummary = getReactionSummary(response);
+            setReactionSummary(nextSummary);
+            if (!wasActive && nextSummary.reactedByCurrentUser) {
+                setHeartPopKey((current) => current + 1);
+            }
+            onReactionUpdate?.({
+                ...post,
+                ...response,
+                Heart: response.heartCount,
+            });
         } catch (error) {
             setErrorMessage(getApiError(error, "Failed to update reaction"));
         } finally {
@@ -176,24 +197,18 @@ export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
                 <div className={style.footer}>
                     <button
                         type="button"
-                        className={`${style.reactionButton} ${liked ? style.activeReaction : ""}`}
+                        className={`${style.reactionButton} ${reactionSummary.reactedByCurrentUser ? style.heartActive : ""}`}
                         disabled={isUpdating}
-                        aria-label={liked ? "Remove like" : "Like post"}
-                        onClick={() => updateReaction(liked ? "updateLIKEDecr" : "updateLIKE", setLiked)}
+                        aria-label={reactionSummary.reactedByCurrentUser ? "Remove from favorites" : "Add to favorites"}
+                        aria-pressed={reactionSummary.reactedByCurrentUser}
+                        onClick={toggleHeart}
                     >
-                        <i className='bx bx-like'></i>
-                        <span>{reactionCount}</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className={`${style.reactionButton} ${hearted ? style.activeReaction : ""}`}
-                        disabled={isUpdating}
-                        aria-label={hearted ? "Remove heart" : "Heart post"}
-                        onClick={() => updateReaction(hearted ? "updateHeartDecr" : "updateHeart", setHearted)}
-                    >
-                        <i className='bx bx-heart'></i>
-                        <span>{reactionCount}</span>
+                        <i
+                            key={heartPopKey}
+                            className={`bx ${reactionSummary.reactedByCurrentUser ? "bxs-heart" : "bx-heart"} ${reactionSummary.reactedByCurrentUser && heartPopKey > 0 ? style.heartPop : ""}`}
+                            aria-hidden="true"
+                        ></i>
+                        <span>{reactionSummary.heartCount}</span>
                     </button>
 
                     <Link className={style.detailButton} to={`/posts/${post._id}`}>

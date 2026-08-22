@@ -3,7 +3,9 @@ const { createCorsMiddleware } = require("./config/cors");
 const identityRoutes = require("./modules/identity/presentation/http/identity.routes");
 const catalogRoutes = require("./modules/catalog/presentation/http/catalog.routes");
 const boardRoutes = require("./modules/boards/presentation/http/board.routes");
-const socialRoutes = require("./modules/social/presentation/http/reaction.routes");
+const {
+  reactionRoutes,
+} = require("./modules/social/presentation/http/reaction.routes");
 const marketplaceRoutes = require("./modules/marketplace/presentation/http/marketplace.routes");
 const createGraphQLServer = require("./shared/presentation/graphql/createGraphQLServer");
 const { env } = require("./config/env");
@@ -27,7 +29,7 @@ function createApp() {
   app.use(identityRoutes);
   app.use(catalogRoutes);
   app.use(boardRoutes);
-  app.use(socialRoutes);
+  app.use("/reactions", reactionRoutes);
   app.use(marketplaceRoutes);
   app.use(env.graphqlPath, createGraphQLServer({
     modules: {

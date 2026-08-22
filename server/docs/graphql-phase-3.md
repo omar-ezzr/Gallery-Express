@@ -71,6 +71,23 @@ Private-field restrictions:
 
 - GraphQL never exposes `password`, `passwordHash`, `originalFilePath`, private storage paths, `paymentReference`, or payment-provider internals.
 
+## Heart-only Reaction Model
+
+GraphQL reads expose the Social Heart/Favorite summary. The invariant is one `Reaction` document per user/post. A user either has a Heart on a Post or does not. `like` is no longer a product concept.
+
+The old `{ userId, postId, type }` unique index allowed Like and Heart to coexist for one user/post because `type` made the two records distinct unique keys. Persistence now uses `{ userId, postId }`, and canonical Reaction documents do not have `type`.
+
+The GraphQL contract is:
+
+```graphql
+type ReactionSummary {
+  heartCount: Int!
+  reactedByCurrentUser: Boolean!
+}
+```
+
+Counts are the same for anonymous and authenticated users; only `reactedByCurrentUser` depends on the authenticated request user. `ReactionSummaryLoader` batches multiple post IDs into one Social application query and remains request-scoped to avoid leaking user reaction state.
+
 Redis is not added in this phase because DataLoader provides request-scoped batching without introducing shared cache invalidation. RabbitMQ is not added because Phase 3 does not introduce async workflows or events. React is not migrated because Phase 3 adds the server-side GraphQL API beside existing REST only.
 
 Phase 4 prerequisites:
@@ -95,7 +112,7 @@ query Feed {
           username
         }
         reactionSummary {
-          count
+          heartCount
           reactedByCurrentUser
         }
       }

@@ -8,7 +8,6 @@ function toDomain(document) {
     id: data._id?.toString?.() || data._id,
     userId: data.userId?.toString?.() || data.userId,
     postId: data.postId?.toString?.() || data.postId,
-    type: data.type,
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
   };
@@ -18,7 +17,6 @@ function toPersistence(entity) {
   return {
     userId: entity.userId,
     postId: entity.postId,
-    type: entity.type,
   };
 }
 

@@ -3,16 +3,20 @@ class ReactionRepository {
     throw new Error("ReactionRepository.create must be implemented");
   }
 
-  async deleteOne(_query) {
-    throw new Error("ReactionRepository.deleteOne must be implemented");
+  async findByUserAndPost(_userId, _postId) {
+    throw new Error("ReactionRepository.findByUserAndPost must be implemented");
   }
 
-  async count(_postId, _type = "like") {
-    throw new Error("ReactionRepository.count must be implemented");
+  async deleteByUserAndPost(_userId, _postId) {
+    throw new Error("ReactionRepository.deleteByUserAndPost must be implemented");
   }
 
-  async findUserReaction(_userId, _postId, _type = "like") {
-    throw new Error("ReactionRepository.findUserReaction must be implemented");
+  async getSummaryByPostId(_postId, _currentUserId = "") {
+    throw new Error("ReactionRepository.getSummaryByPostId must be implemented");
+  }
+
+  async getSummariesByPostIds(_postIds, _currentUserId = "") {
+    throw new Error("ReactionRepository.getSummariesByPostIds must be implemented");
   }
 }
 

@@ -190,13 +190,56 @@
     font-weight: 700;
 }
 
-.stats span {
+.reactionButton {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    border: 0;
     padding: 0.65rem 0.85rem;
     border-radius: 999px;
     background: #f3f5f7;
+    color: #10212d;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.reactionButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.heartActive {
+    background: rgba(230, 57, 70, 0.1);
+    color: #e63946;
+}
+
+.heartPop {
+    animation: heart-pop 280ms ease-out;
+}
+
+@keyframes heart-pop {
+    0% {
+        transform: scale(1);
+    }
+
+    40% {
+        transform: scale(1.35);
+    }
+
+    70% {
+        transform: scale(0.92);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heartPop {
+        animation: none;
+    }
 }
 
 .related {

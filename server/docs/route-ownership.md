@@ -9,17 +9,8 @@ GET | `/users/:id/profile` | Identity | Legacy Auth profile path preserved by Id
 PATCH | `/users/me/profile` | Identity | Legacy Auth profile path preserved by Identity presentation
 GET | `/posts` | Catalog | None
 GET | `/posts/:id` | Catalog | None
-GET | `/Posts` | Catalog | Legacy feed alias
-GET | `/Rabat` | Catalog | Legacy city feed alias
-GET | `/Casa` | Catalog | Legacy city feed alias
-GET | `/Marakkech` | Catalog | Legacy city feed alias
 POST | `/createPost` | Catalog | Legacy create-post alias
-PUT | `/updateLIKE/:id` | Social | Legacy reaction alias mapping LIKE to `like`
-PUT | `/updateLIKEDecr/:id` | Social | Legacy reaction alias mapping LIKE decrement to remove `like`
-PUT | `/updateHeart/:id` | Social | Legacy reaction alias mapping Heart to `like`
-PUT | `/updateHeartDecr/:id` | Social | Legacy reaction alias mapping Heart decrement to remove `like`
-PUT | `/reactions/:postId` | Social | None
-DELETE | `/reactions/:postId` | Social | None
+PUT | `/reactions/:postId/heart` | Social | None
 POST | `/boards` | Boards | None
 GET | `/boards/mine` | Boards | None
 GET | `/boards/:id` | Boards | None
@@ -31,6 +22,20 @@ POST | `/marketplace/purchases/manual` | Marketplace | Legacy purchases path bac
 GET | `/marketplace/purchases/mine` | Marketplace | Legacy purchases path backed by `Order`
 GET | `/marketplace/sales/mine` | Marketplace | Legacy sales path backed by `Order`
 GET | `/marketplace/download/:postId` | Marketplace | Legacy download path authorized by `LicenceGrant`
+
+## Retired Routes
+
+Method | Path | Reason
+--- | --- | ---
+GET | `/Posts` | Replaced by canonical `GET /posts`; no active frontend caller remains.
+GET | `/Rabat` | Replaced by canonical `GET /posts?city=Rabat`; no active frontend caller remains.
+GET | `/Casa` | Replaced by canonical `GET /posts?city=Casa`; no active frontend caller remains.
+GET | `/Marakkech` | Replaced by canonical `GET /posts?city=Marakkech`; no active frontend caller remains.
+PUT | `/updateLIKE/:id` | Like is no longer a product concept; canonical Heart toggle is `PUT /reactions/:postId/heart`.
+PUT | `/updateLIKEDecr/:id` | Like is no longer a product concept; canonical Heart toggle is `PUT /reactions/:postId/heart`.
+PUT | `/updateHeart/:id` | Replaced by canonical Heart toggle route.
+PUT | `/updateHeartDecr/:id` | Replaced by canonical Heart toggle route.
+DELETE | `/reactions/:postId/heart` | Replaced by idempotent state-derived Heart toggle route.
 
 ## GraphQL Root Query Ownership
 

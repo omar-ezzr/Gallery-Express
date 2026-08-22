@@ -42,4 +42,9 @@ export function getApiError(error, fallbackMessage = "Something went wrong") {
         || fallbackMessage;
 }
 
+export async function toggleHeart(postId) {
+    const response = await apiClient.put(`/reactions/${postId}/heart`);
+    return response.data;
+}
+
 export default apiClient;

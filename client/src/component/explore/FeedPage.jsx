@@ -131,7 +131,7 @@ export function FeedPage({
                             <select value={sort} onChange={(event) => setSort(event.target.value)}>
                                 <option value="newest">Newest</option>
                                 <option value="oldest">Oldest</option>
-                                <option value="mostLiked">Most liked</option>
+                                <option value="mostFavorited">Most favorited</option>
                                 <option value="mostSaved">Most saved</option>
                             </select>
                         </label>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import apiClient, { getApiError } from "../../api/client";
+import apiClient, { getApiError, toggleHeart as toggleHeartRequest } from "../../api/client";
 import { Nav } from "../nav/nav";
 import { SaveToBoardButton } from "../boards/SaveToBoardButton";
 import { MarketplaceActions } from "../marketplace/MarketplaceActions";
@@ -16,6 +16,8 @@ export function PostDetail() {
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
     const [selectedDownloadPost, setSelectedDownloadPost] = useState(null);
+    const [reactionUpdating, setReactionUpdating] = useState(false);
+    const [heartPopKey, setHeartPopKey] = useState(0);
 
     useEffect(() => {
         let ignore = false;
@@ -59,6 +61,27 @@ export function PostDetail() {
             ignore = true;
         };
     }, [id]);
+
+    async function toggleHeart() {
+        try {
+            setReactionUpdating(true);
+            setErrorMessage("");
+            const wasActive = Boolean(post.reactedByCurrentUser);
+            const response = await toggleHeartRequest(post._id);
+            if (!wasActive && response.reactedByCurrentUser) {
+                setHeartPopKey((current) => current + 1);
+            }
+            setPost((currentPost) => ({
+                ...currentPost,
+                ...response,
+                Heart: response.heartCount,
+            }));
+        } catch (error) {
+            setErrorMessage(getApiError(error, "Failed to update reaction"));
+        } finally {
+            setReactionUpdating(false);
+        }
+    }
 
     return (
         <div className={style.page}>
@@ -132,8 +155,20 @@ export function PostDetail() {
                                 </div>
 
                                 <div className={style.stats}>
-                                    <span><i className='bx bx-like'></i> {post.reactionCount ?? post.LIKE ?? 0}</span>
-                                    <span><i className='bx bx-heart'></i> {post.reactionCount ?? post.Heart ?? 0}</span>
+                                    <button
+                                        type="button"
+                                        className={`${style.reactionButton} ${post.reactedByCurrentUser ? style.heartActive : ""}`}
+                                        disabled={reactionUpdating}
+                                        aria-label={post.reactedByCurrentUser ? "Remove from favorites" : "Add to favorites"}
+                                        aria-pressed={Boolean(post.reactedByCurrentUser)}
+                                        onClick={toggleHeart}
+                                    >
+                                        <i
+                                            key={heartPopKey}
+                                            className={`bx ${post.reactedByCurrentUser ? "bxs-heart" : "bx-heart"} ${post.reactedByCurrentUser && heartPopKey > 0 ? style.heartPop : ""}`}
+                                            aria-hidden="true"
+                                        ></i> {post.heartCount ?? post.Heart ?? 0}
+                                    </button>
                                 </div>
                             </aside>
                         </div>

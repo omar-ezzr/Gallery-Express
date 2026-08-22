@@ -11,18 +11,13 @@ const ReactionSchema = new Schema({
     ref: "Post",
     required: true,
   },
-  type: {
-    type: String,
-    enum: ["like"],
-    required: true,
-  },
 }, {
   timestamps: true,
   collection: "reactions",
 });
 
-ReactionSchema.index({ userId: 1, postId: 1, type: 1 }, { unique: true });
-ReactionSchema.index({ postId: 1, type: 1, createdAt: -1 });
+ReactionSchema.index({ userId: 1, postId: 1 }, { unique: true });
+ReactionSchema.index({ postId: 1, createdAt: -1 });
 
 const Reaction = models.Reaction || model("Reaction", ReactionSchema);
 

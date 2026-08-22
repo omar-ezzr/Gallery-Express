@@ -28,7 +28,7 @@ Public APIs currently used:
 
 - `identity`: `getUserById`, `getUsersByIds`, `userExists`, `getUsersByUsernameSearch`
 - `catalog`: `getPostById`, `getPostsByIds`, `getPostOwnerId`, `postExists`, `getDownloadAssetMetadata`
-- `social`: `addReaction`, `removeReaction`, `getReactionSummary`
+- `social`: `toggleHeart`, `removeHeart`, `getReactionSummary`, `getReactionSummariesByPostIds`, `deleteUserReactions`, `deletePostReactions`
 - `boards`: `getBoardsForProfile`, `deleteBoardsOwnedByUser`
 - `marketplace`: `createOrder`, `markOrderPaymentProcessing`, `confirmPayment`, `grantLicence`, `getBuyerOrders`, `getSellerOrders`, `authorizeOriginalDownload`, `recordDownload`, `refundOrder`, `cancelOrder`
 - `media`: `getOriginalFile`, preview/original asset helpers
@@ -42,7 +42,7 @@ Public APIs currently used:
 | `password` | `passwordHash` |
 | `Post.name` | `Post.city` |
 | `Post.userID` | `Post.ownerId` |
-| `LIKE` / `Heart` | `Reaction` + `reactionCount` |
+| `LIKE` / `Heart` | `Reaction` + `heartCount` |
 | `Purchase` | `Order` + `LicenceGrant` |
 | string relationships | ObjectId relationships |
 | `licenseType` | `licenceType` in marketplace domain |
@@ -92,6 +92,8 @@ The runner executes:
 3. `003-migrate-reaction-counters`
 4. `004-migrate-board-object-ids`
 5. `005-migrate-purchases-to-orders`
+6. `006-single-choice-reactions`
+7. `007-heart-only-reactions`
 
 Run one migration with:
 
@@ -113,7 +115,14 @@ These migrations copy or add canonical fields and do not delete legacy fields. R
 - `Heart`
 - `Purchase` compatibility responses
 
-## Compatibility REST Endpoints Retained
+## Compatibility REST Endpoints
+
+Retained:
+
+- `POST /createPost`
+- development-only manual purchase route `/marketplace/purchases/manual`
+
+Retired during the pre-Phase 4 cleanup because no active frontend caller or supported compatibility contract remained:
 
 - `GET /Posts`
 - `GET /Rabat`
@@ -123,7 +132,7 @@ These migrations copy or add canonical fields and do not delete legacy fields. R
 - `PUT /updateLIKEDecr/:id`
 - `PUT /updateHeart/:id`
 - `PUT /updateHeartDecr/:id`
-- development-only manual purchase route `/marketplace/purchases/manual`
+- `DELETE /reactions/:postId/heart`
 
 ## Manual Purchase Security
 
@@ -140,6 +149,34 @@ These migrations copy or add canonical fields and do not delete legacy fields. R
 ## Known Non-Reconstructable Data
 
 Legacy `LIKE` and `Heart` counters do not store the user who reacted. The migration preserves their aggregate value in `legacyReactionCount` but does not fabricate `Reaction` documents or fake user ownership.
+
+## Heart-only Reaction Model
+
+The canonical Social invariant is:
+
+```text
+A user either has a Heart on a Post or does not.
+```
+
+A `Reaction` is a Heart/Favorite. `like` is no longer a product concept and is retained only in historical migrations or deprecated compatibility route names.
+
+```text
+one User + one Post = maximum one Reaction
+```
+
+The old unique index `{ userId, postId, type }` allowed one `like` document and one `heart` document for the same user/post because `type` made those keys different. The canonical unique index remains `{ userId, postId }`, and canonical `Reaction` documents no longer have `type`.
+
+The only canonical Post reaction counter is:
+
+```text
+heartCount
+```
+
+`Reaction` documents remain the source of truth. Runtime writes reconcile `heartCount` from actual reactions. Compatibility response aliases may expose `Heart = heartCount`, but deprecated Like and old Heart REST routes are no longer registered.
+
+Migration `006-single-choice-reactions` converts existing data to this model. For duplicate user/post reactions it keeps the latest `updatedAt`; if missing or tied it keeps the latest `createdAt`; if still tied it keeps the lexicographically latest `_id`. It removes extra duplicate reaction documents, drops the old `{ userId, postId, type }` index, creates `{ userId, postId }`, rebuilds `likeCount`, `heartCount`, and `reactionCount` from Reaction documents, supports dry-run and rerun/idempotency, and reports invalid or orphan references without deleting orphan records.
+
+Migration `007-heart-only-reactions` converts the previous `like`/`heart` records into generic Heart/Favorite reactions by unsetting `Reaction.type`, preserving one reaction per user/post, keeping `{ userId, postId }`, rebuilding `Post.heartCount`, and unsetting obsolete canonical `likeCount` and `reactionCount`. It does not fabricate ownership from anonymous legacy counters.
 
 ## Why GraphQL Was Not Added
 

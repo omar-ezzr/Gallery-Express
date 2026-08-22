@@ -1,12 +1,13 @@
 const DataLoader = require("dataloader");
 
 function createReactionSummaryLoader({ social, currentUserId }) {
-  return new DataLoader(async (postIds) => Promise.all(postIds.map((postId) => (
-    social.getReactionSummary(postId, currentUserId || "").then((summary) => ({
-      count: summary.reactionCount,
-      reactedByCurrentUser: summary.viewerHasReacted,
-    }))
-  ))));
+  return new DataLoader(async (postIds) => {
+    const summaries = await social.getReactionSummariesByPostIds(postIds, currentUserId || "");
+    return summaries.map((summary) => ({
+      heartCount: summary.heartCount || 0,
+      reactedByCurrentUser: Boolean(summary.reactedByCurrentUser),
+    }));
+  });
 }
 
 module.exports = createReactionSummaryLoader;

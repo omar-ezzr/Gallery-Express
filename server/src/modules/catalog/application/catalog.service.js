@@ -58,13 +58,14 @@ function sanitizePost(post) {
 async function enrichPostsWithOwners(posts, viewerId = "") {
   const safePosts = posts.map(sanitizePost);
   const ownerIds = Array.from(new Set(safePosts.map(getPostOwnerId).filter(Boolean)));
+  const postIds = safePosts.map((post) => post._id?.toString?.() || post._id).filter(Boolean);
 
-  if (!ownerIds.length) {
-    return safePosts;
-  }
-
-  const owners = await identityModule.getUsersByIds(ownerIds);
+  const [owners, reactionSummaries] = await Promise.all([
+    ownerIds.length ? identityModule.getUsersByIds(ownerIds) : [],
+    postIds.length ? require("../../social").getReactionSummariesByPostIds(postIds, viewerId) : [],
+  ]);
   const ownersById = new Map(owners.map((owner) => [owner._id.toString(), serializeOwner(owner)]));
+  const summariesByPostId = new Map(reactionSummaries.map((summary) => [summary.postId, summary]));
 
   const purchasedIds = new Set();
   if (viewerId) {
@@ -72,19 +73,28 @@ async function enrichPostsWithOwners(posts, viewerId = "") {
     ids.forEach((id) => purchasedIds.add(id));
   }
 
-  return safePosts.map((post) => ({
-    ...post,
-    city: post.city || post.name || "",
-    title: post.title || post.city || post.name || "Untitled photo",
-    tags: Array.isArray(post.tags) ? post.tags : [],
-    ownerId: getPostOwnerId(post),
-    userID: getPostOwnerId(post),
-    reactionCount: post.reactionCount ?? 0,
-    LIKE: post.reactionCount ?? 0,
-    Heart: post.reactionCount ?? 0,
-    owner: ownersById.get(getPostOwnerId(post)) || null,
-    viewerHasPurchased: purchasedIds.has(post._id?.toString?.() || post._id),
-  }));
+  return safePosts.map((post) => {
+    const postId = post._id?.toString?.() || post._id;
+    const summary = summariesByPostId.get(postId) || {
+      heartCount: post.heartCount ?? 0,
+      reactedByCurrentUser: false,
+    };
+
+    return {
+      ...post,
+      city: post.city || post.name || "",
+      title: post.title || post.city || post.name || "Untitled photo",
+      tags: Array.isArray(post.tags) ? post.tags : [],
+      ownerId: getPostOwnerId(post),
+      userID: getPostOwnerId(post),
+      heartCount: summary.heartCount ?? 0,
+      reactedByCurrentUser: Boolean(summary.reactedByCurrentUser),
+      reactionCount: summary.heartCount ?? 0,
+      Heart: summary.heartCount ?? 0,
+      owner: ownersById.get(getPostOwnerId(post)) || null,
+      viewerHasPurchased: purchasedIds.has(postId),
+    };
+  });
 }
 
 async function buildPostsQuery({ city, search, category, tags, creator, creatorId }) {
@@ -136,19 +146,13 @@ async function buildPostsQuery({ city, search, category, tags, creator, creatorI
   return filters.length === 1 ? filters[0] : { $and: filters };
 }
 
-async function listLegacyPosts(city, viewerId = "") {
-  const query = city ? { $or: [{ city }, { name: city }] } : {};
-  const posts = await postRepository.publicPostQuery(query).sort({ createdAt: -1 });
-  return enrichPostsWithOwners(posts, viewerId);
-}
-
 async function listPosts({ city, search, category, tags, creator, creatorId, page = 1, limit = 12, sort = "newest", viewerId = "" }) {
   const query = await buildPostsQuery({ city, search, category, tags, creator, creatorId });
   const skip = (page - 1) * limit;
   const sortMap = {
     newest: { createdAt: -1 },
     oldest: { createdAt: 1 },
-    mostLiked: { reactionCount: -1, createdAt: -1 },
+    mostFavorited: { heartCount: -1, createdAt: -1 },
     mostSaved: { createdAt: -1 },
   };
 
@@ -188,12 +192,8 @@ function getPostsByIds(postIds) {
   return postRepository.publicPostQuery({ _id: { $in: postIds } });
 }
 
-function updatePostReactionCount(postId, delta) {
-  return postRepository.updateReactionCount(postId, delta);
-}
-
-function reconcilePostReactionCount(postId, reactionCount) {
-  return postRepository.setReactionCount(postId, reactionCount);
+function reconcilePostHeartCount(postId, heartCount) {
+  return postRepository.setHeartCount(postId, heartCount);
 }
 
 async function getDownloadAssetMetadata(postId) {
@@ -256,29 +256,19 @@ function getFeedConnection(input) {
   return getFeedConnectionQuery(input);
 }
 
-async function updateReaction(postId, userId, delta) {
-  const socialModule = require("../../social");
-  return delta > 0
-    ? socialModule.addReaction(userId, postId, "like")
-    : socialModule.removeReaction(userId, postId, "like");
-}
-
 module.exports = {
   configureCatalogService,
   sanitizePost,
   enrichPostsWithOwners,
-  listLegacyPosts,
   listPosts,
   getPost,
   getPostById,
   getPrivatePostById,
   getPostsByIds,
   getPostOwnerId,
-  updatePostReactionCount,
-  reconcilePostReactionCount,
+  reconcilePostHeartCount,
   getDownloadAssetMetadata,
   postExists,
   createPost,
   getFeedConnection,
-  updateReaction,
 };

@@ -1,6 +1,6 @@
 module.exports = `
   type ReactionSummary {
-    count: Int!
+    heartCount: Int!
     reactedByCurrentUser: Boolean!
   }
 `;

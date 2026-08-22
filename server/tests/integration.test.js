@@ -148,10 +148,6 @@ describe("posts", () => {
     expect(feed.body.posts[0].originalFilePath).toBeUndefined();
     expect(feed.body.posts[0].owner.username).toBe("owner");
 
-    const legacyFeed = await request(app).get("/Posts").expect(200);
-    expect(legacyFeed.body[0]?.originalFilePath).toBeUndefined();
-    expect(legacyFeed.body[0]?.owner?.username).toBe("owner");
-
     const detail = await request(app).get(`/posts/${created.body._id}`).expect(200);
     expect(detail.body.originalFilePath).toBeUndefined();
     expect(detail.body.owner.username).toBe("owner");
@@ -235,38 +231,69 @@ describe("posts", () => {
     await request(app).get("/posts?limit=500").expect(400);
   });
 
-  test("invalid ids, missing posts, and reaction decrements are safe", async () => {
-    await request(app).get("/posts/not-an-id").expect(400);
-    await request(app).get(`/posts/${new mongoose.Types.ObjectId()}`).expect(404);
+  test("canonical heart endpoint toggles heart and counters never go negative", async () => {
+    const owner = await registerAndLogin("owner");
+    const created = await createPost(owner.token, { isForSale: false, price: 0 });
+    const postId = created.body._id;
 
+    await request(app).put(`/reactions/${postId}/heart`).expect(401);
+    await request(app).put("/reactions/not-an-id/heart").set("Authorization", `Bearer ${owner.token}`).expect(400);
+    await request(app).put(`/reactions/${new mongoose.Types.ObjectId()}/heart`).set("Authorization", `Bearer ${owner.token}`).expect(404);
+
+    const addHeart = await request(app).put(`/reactions/${postId}/heart`).set("Authorization", `Bearer ${owner.token}`).expect(200);
+    expect(addHeart.body).toMatchObject({ heartCount: 1, reactedByCurrentUser: true });
+    expect(addHeart.body.error).toBeUndefined();
+    expect(addHeart.body.postId).toBeUndefined();
+
+    const removeHeart = await request(app).put(`/reactions/${postId}/heart`).set("Authorization", `Bearer ${owner.token}`).expect(200);
+    expect(removeHeart.body).toMatchObject({ heartCount: 0, reactedByCurrentUser: false });
+
+    const post = await mongoose.connection.collection("posts").findOne({ _id: new mongoose.Types.ObjectId(postId) });
+    expect(post.heartCount).toBe(0);
+    expect(post.likeCount).toBeUndefined();
+    expect(post.reactionCount).toBeUndefined();
+  });
+
+  test("different users can heart the same post without duplicate reactions per user", async () => {
+    const owner = await registerAndLogin("owner");
+    const other = await registerAndLogin("other");
+    const created = await createPost(owner.token, { isForSale: false, price: 0 });
+    const postId = created.body._id;
+
+    const ownerHeart = await request(app)
+      .put(`/reactions/${postId}/heart`)
+      .set("Authorization", `Bearer ${owner.token}`)
+      .expect(200);
+    expect(ownerHeart.body).toMatchObject({ heartCount: 1, reactedByCurrentUser: true });
+
+    const otherHeart = await request(app)
+      .put(`/reactions/${postId}/heart`)
+      .set("Authorization", `Bearer ${other.token}`)
+      .expect(200);
+    expect(otherHeart.body).toMatchObject({ heartCount: 2, reactedByCurrentUser: true });
+
+    expect(await mongoose.connection.collection("reactions").countDocuments({
+      postId: new mongoose.Types.ObjectId(postId),
+    })).toBe(2);
+    expect(await mongoose.connection.collection("reactions").countDocuments({
+      userId: new mongoose.Types.ObjectId(owner.userId),
+      postId: new mongoose.Types.ObjectId(postId),
+    })).toBe(1);
+  });
+
+  test("duplicate concurrent reaction requests leave one reaction document", async () => {
     const owner = await registerAndLogin("owner");
     const created = await createPost(owner.token, { isForSale: false, price: 0 });
 
-    await request(app).put(`/updateLIKEDecr/${created.body._id}`).expect(401);
+    await Promise.all([
+      request(app).put(`/reactions/${created.body._id}/heart`).set("Authorization", `Bearer ${owner.token}`),
+      request(app).put(`/reactions/${created.body._id}/heart`).set("Authorization", `Bearer ${owner.token}`),
+    ]);
 
-    const likeIncrement = await request(app)
-      .put(`/updateLIKE/${created.body._id}`)
-      .set("Authorization", `Bearer ${owner.token}`)
-      .expect(200);
-    expect(likeIncrement.body.reactionCount).toBe(1);
-
-    const duplicateLike = await request(app)
-      .put(`/updateHeart/${created.body._id}`)
-      .set("Authorization", `Bearer ${owner.token}`)
-      .expect(200);
-    expect(duplicateLike.body.reactionCount).toBe(1);
-
-    const likeDecrement = await request(app)
-      .put(`/updateLIKEDecr/${created.body._id}`)
-      .set("Authorization", `Bearer ${owner.token}`)
-      .expect(200);
-    expect(likeDecrement.body.LIKE).toBe(0);
-
-    const heartDecrement = await request(app)
-      .put(`/updateHeartDecr/${created.body._id}`)
-      .set("Authorization", `Bearer ${owner.token}`)
-      .expect(200);
-    expect(heartDecrement.body.Heart).toBe(0);
+    expect(await mongoose.connection.collection("reactions").countDocuments({
+      userId: new mongoose.Types.ObjectId(owner.userId),
+      postId: new mongoose.Types.ObjectId(created.body._id),
+    })).toBeLessThanOrEqual(1);
   });
 });
 

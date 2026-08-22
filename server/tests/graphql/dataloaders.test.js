@@ -50,3 +50,35 @@ test("loaders handle missing values without leaking between requests", async () 
   `).expect(200);
   expect(missing.body.errors).toBeUndefined();
 });
+
+test("ReactionSummaryLoader batches summaries and keeps current user state request-scoped", async () => {
+  const owner = await registerAndLogin(app, "owner");
+  const other = await registerAndLogin(app, "other");
+  const firstPost = await createPost(app, owner.token, { title: "One" });
+  const secondPost = await createPost(app, owner.token, { title: "Two" });
+  await require("supertest")(app).put(`/reactions/${firstPost._id}/heart`).set("Authorization", `Bearer ${owner.token}`).expect(200);
+  await require("supertest")(app).put(`/reactions/${secondPost._id}/heart`).set("Authorization", `Bearer ${other.token}`).expect(200);
+
+  const social = require("../../src/modules/social");
+  const spy = jest.spyOn(social, "getReactionSummariesByPostIds");
+  const query = `
+    query {
+      feed(input: { first: 2 }) {
+        edges {
+          node {
+            reactionSummary { heartCount reactedByCurrentUser }
+          }
+        }
+      }
+    }
+  `;
+
+  const ownerResponse = await graphQL(app, query, {}, owner.token).expect(200);
+  expect(ownerResponse.body.errors).toBeUndefined();
+  expect(spy).toHaveBeenCalledWith([secondPost._id, firstPost._id], owner.userId);
+  expect(ownerResponse.body.data.feed.edges.map((edge) => edge.node.reactionSummary.reactedByCurrentUser)).toEqual([false, true]);
+
+  const otherResponse = await graphQL(app, query, {}, other.token).expect(200);
+  expect(otherResponse.body.data.feed.edges.map((edge) => edge.node.reactionSummary.reactedByCurrentUser)).toEqual([true, false]);
+  expect(otherResponse.body.data.feed.edges.map((edge) => edge.node.reactionSummary.heartCount)).toEqual([1, 1]);
+});

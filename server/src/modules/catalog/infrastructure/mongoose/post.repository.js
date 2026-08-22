@@ -25,26 +25,16 @@ function aggregatePublic(pipeline) {
   return Post.aggregate(pipeline);
 }
 
-function updateReactionCount(postId, delta) {
-  if (delta > 0) {
-    return Post.findByIdAndUpdate(
-      postId,
-      { $inc: { reactionCount: 1 } },
-      { new: true, runValidators: true }
-    ).select("-originalFilePath");
-  }
+function setHeartCount(postId, heartCount = 0) {
+  const safeHeartCount = Math.max(0, heartCount);
 
-  return Post.findOneAndUpdate(
-    { _id: postId, reactionCount: { $gt: 0 } },
-    { $inc: { reactionCount: -1 } },
-    { new: true, runValidators: true }
-  ).select("-originalFilePath");
-}
-
-function setReactionCount(postId, reactionCount) {
   return Post.findByIdAndUpdate(
     postId,
-    { $set: { reactionCount: Math.max(0, reactionCount) } },
+    {
+      $set: {
+        heartCount: safeHeartCount,
+      },
+    },
     { new: true, runValidators: true }
   ).select("-originalFilePath");
 }
@@ -123,7 +113,6 @@ module.exports = {
   count,
   create,
   aggregatePublic,
-  updateReactionCount,
-  setReactionCount,
+  setHeartCount,
   findFeedConnection,
 };
