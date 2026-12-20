@@ -1,6 +1,6 @@
 const { z, objectId } = require("../../../../shared/validation/schemas");
 
-const categories = ["Travel", "Nature", "Architecture", "Street", "Food", "Culture", "People", "Landscape", "Other"];
+const categories = ["Travel", "Nature", "Architecture", "Desert & Dunes", "Street", "Food", "Culture", "People", "Landscape", "Other"];
 
 function normalizeTags(value) {
   if (Array.isArray(value)) {

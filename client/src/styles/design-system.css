@@ -1,0 +1,77 @@
+:root {
+  /* Atlas Gallery Brand & Surface Palette */
+  --ag-navy-950: #0b1926;
+  --ag-navy-900: #0f2233;
+  --ag-navy-800: #17324a;
+  --ag-navy-700: #224563;
+
+  --ag-bg: #f8f6f2;
+  --ag-bg-subtle: #f1ede6;
+  --ag-surface: #ffffff;
+  --ag-surface-muted: #f4f1eb;
+
+  --ag-ink: #0f2233;
+  --ag-ink-secondary: #4a5a68;
+  --ag-ink-muted: #6b7a87;
+
+  --ag-border: rgba(15, 34, 51, 0.09);
+  --ag-border-strong: rgba(15, 34, 51, 0.18);
+
+  --ag-accent: #c48832;
+  --ag-accent-soft: rgba(196, 136, 50, 0.12);
+  --ag-danger: #d63b47;
+  --ag-danger-soft: rgba(214, 59, 71, 0.1);
+
+  /* Typography */
+  --ag-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Radii */
+  --ag-radius-sm: 8px;
+  --ag-radius-md: 12px;
+  --ag-radius-lg: 16px;
+  --ag-radius-pill: 999px;
+
+  /* Elevation */
+  --ag-shadow-xs: 0 1px 2px rgba(15, 34, 51, 0.05);
+  --ag-shadow-sm: 0 2px 8px rgba(15, 34, 51, 0.06), 0 1px 2px rgba(15, 34, 51, 0.04);
+  --ag-shadow-md: 0 10px 28px rgba(15, 34, 51, 0.09), 0 2px 6px rgba(15, 34, 51, 0.04);
+  --ag-shadow-lg: 0 18px 44px rgba(15, 34, 51, 0.16);
+
+  /* Focus ring */
+  --ag-focus-ring: 0 0 0 3px rgba(15, 34, 51, 0.24);
+  --ag-focus-ring-light: 0 0 0 3px rgba(255, 255, 255, 0.85);
+
+  /* Motion */
+  --ag-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ag-duration-fast: 160ms;
+  --ag-duration-base: 240ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ag-bg);
+  color: var(--ag-ink);
+  font-family: var(--ag-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

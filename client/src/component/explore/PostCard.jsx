@@ -1,9 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getApiError, toggleHeart as toggleHeartRequest } from "../../api/client";
-import { SaveToBoardButton } from "../boards/SaveToBoardButton";
 import { CANVA_EDITOR_URL, buildInstagramUrl } from "../../config/externalLinks";
+import { SaveToBoardButton } from "../boards/SaveToBoardButton";
 import style from "./post-card.module.css";
-import { useEffect, useState } from "react";
 
 function getReactionSummary(post) {
     const heartCount = Number(post?.heartCount ?? post?.Heart ?? 0);
@@ -41,24 +41,29 @@ export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
         setReactionSummary(getReactionSummary(post));
     }, [post]);
 
+    useEffect(() => {
+        setImageFailed(false);
+    }, [post?._id]);
+
     if (!post) {
         return null;
     }
 
     const previewImage = getPreviewImage(post);
     const imageSrc = buildPreviewSrc(previewImage);
-    const city = post.city || post.name || "Travel";
-    const title = post.title || city;
+    const city = post.city || post.name || "";
+    const title = post.title || city || "Untitled photo";
     const owner = post.owner || {};
-    const displayOwner = owner.displayName || owner.username || "SanpGallery creator";
+    const displayOwner = owner.displayName || owner.username || "Atlas creator";
     const instagramUrl = buildInstagramUrl(owner.instagramUsername);
     const ownerProfileUrl = owner._id ? `/users/${owner._id}` : "";
-    const altText = post.description || `${title} photo`;
+    const altText = post.description || `${title}${city ? ` in ${city}` : ""} photography`;
     const numericPrice = Number(post.price);
     const hasValidPrice = post.isForSale && Number.isFinite(numericPrice) && numericPrice > 0;
     const formattedPrice = hasValidPrice
         ? `${numericPrice.toLocaleString("en-US")} ${post.currency || "MAD"}`
         : "";
+    const metaParts = [city, post.category].filter(Boolean);
 
     function stopCardNavigation(event) {
         event.preventDefault();
@@ -109,92 +114,98 @@ export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
                                 src={imageSrc}
                                 alt={altText}
                                 loading="lazy"
+                                decoding="async"
                                 onError={() => setImageFailed(true)}
                             />
                         </Link>
+
                         <div className={style.imageOverlay} aria-label="Photo actions">
                             <div className={style.topActions}>
-                                <button
-                                    type="button"
-                                    className={style.overlayButton}
-                                    aria-label="Edit this photo in Canva"
-                                    onClick={openCanva}
-                                >
-                                    Edit in Canva
-                                </button>
-                                <button
-                                    type="button"
-                                    className={style.overlayButton}
-                                    aria-label={`Download options for ${title || "photo"}`}
-                                    onClick={openDownload}
-                                >
-                                    Download
-                                </button>
                                 <SaveToBoardButton
                                     postId={post._id}
                                     wrapperClassName={style.overlaySave}
                                     triggerClassName={style.overlaySaveButton}
                                 />
-                            </div>
-
-                            <div className={style.ownerBlock}>
-                                {owner.avatarUrl ? (
-                                    <img className={style.ownerAvatar} src={owner.avatarUrl} alt="" loading="lazy" />
-                                ) : (
-                                    <span className={style.ownerAvatarFallback} aria-hidden="true">
-                                        {(displayOwner || "S").slice(0, 1).toUpperCase()}
-                                    </span>
-                                )}
-                                <div className={style.ownerText}>
-                                    <span className={style.ownerName}>{displayOwner}</span>
-                                    {instagramUrl ? (
-                                        <a
-                                            className={style.ownerHandle}
-                                            href={instagramUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            onClick={stopCardNavigation}
-                                        >
-                                            @{owner.instagramUsername}
-                                        </a>
-                                    ) : ownerProfileUrl ? (
-                                        <Link className={style.ownerHandle} to={ownerProfileUrl} onClick={stopCardNavigation}>
-                                            @{owner.username}
-                                        </Link>
-                                    ) : (
-                                        <span className={style.ownerHandle}>@sanpgallery</span>
-                                    )}
+                                <div className={style.secondaryActions}>
+                                    <button
+                                        type="button"
+                                        className={style.overlayIconButton}
+                                        aria-label={`Download options for ${title || "photo"}`}
+                                        title="Download"
+                                        onClick={openDownload}
+                                    >
+                                        <i className="bx bx-download" aria-hidden="true"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={style.overlayIconButton}
+                                        aria-label="Edit this photo in Canva"
+                                        title="Edit in Canva"
+                                        onClick={openCanva}
+                                    >
+                                        <i className="bx bx-edit-alt" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
+
                         {hasValidPrice ? (
                             <span className={style.priceBadge}>{formattedPrice}</span>
                         ) : null}
                     </>
                 ) : (
-                    <div className={style.imageFallback} role="img" aria-label="Image unavailable">
+                    <Link className={style.imageFallback} to={`/posts/${post._id}`} aria-label={`${title} — image unavailable`}>
                         <i className="bx bx-image" aria-hidden="true"></i>
                         <span>Image unavailable</span>
-                    </div>
+                    </Link>
                 )}
             </div>
 
             <div className={style.content}>
-                <div className={style.header}>
-                    <div>
-                        <p className={style.cityLabel}>Destination</p>
-                        <Link className={style.titleLink} to={`/posts/${post._id}`}>
-                            <h3 className={style.title}>{title}</h3>
-                        </Link>
-                        <p className={style.metaLine}>{city}{post.category ? ` / ${post.category}` : ""}</p>
-                    </div>
-                </div>
+                <Link className={style.titleLink} to={`/posts/${post._id}`}>
+                    <h3 className={style.title}>{title}</h3>
+                </Link>
 
-                <p className={style.description}>{post.description}</p>
+                {metaParts.length > 0 ? (
+                    <p className={style.metaLine}>{metaParts.join(" · ")}</p>
+                ) : null}
 
-                {errorMessage ? <p className={style.error}>{errorMessage}</p> : null}
+                {post.description ? (
+                    <p className={style.description}>{post.description}</p>
+                ) : null}
+
+                {errorMessage ? (
+                    <p className={style.error} role="alert">{errorMessage}</p>
+                ) : null}
 
                 <div className={style.footer}>
+                    <div className={style.creator}>
+                        {owner.avatarUrl ? (
+                            <img className={style.creatorAvatar} src={owner.avatarUrl} alt="" loading="lazy" />
+                        ) : (
+                            <span className={style.creatorAvatarFallback} aria-hidden="true">
+                                {(displayOwner || "A").slice(0, 1).toUpperCase()}
+                            </span>
+                        )}
+                        <div className={style.creatorText}>
+                            <span className={style.creatorName}>{displayOwner}</span>
+                            {instagramUrl ? (
+                                <a
+                                    className={style.creatorHandle}
+                                    href={instagramUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    @{owner.instagramUsername}
+                                </a>
+                            ) : ownerProfileUrl ? (
+                                <Link className={style.creatorHandle} to={ownerProfileUrl}>
+                                    @{owner.username || "profile"}
+                                </Link>
+                            ) : null}
+                        </div>
+                    </div>
+
                     <button
                         type="button"
                         className={`${style.reactionButton} ${reactionSummary.reactedByCurrentUser ? style.heartActive : ""}`}
@@ -210,10 +221,6 @@ export function PostCard({ post, onReactionUpdate, onRequestDownload }) {
                         ></i>
                         <span>{reactionSummary.heartCount}</span>
                     </button>
-
-                    <Link className={style.detailButton} to={`/posts/${post._id}`}>
-                        View post
-                    </Link>
                 </div>
             </div>
         </article>

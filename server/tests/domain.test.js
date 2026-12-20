@@ -62,3 +62,41 @@ describe("social domain", () => {
     expect(indexes.some(([keys]) => keys.type === 1)).toBe(false);
   });
 });
+
+describe("catalog validation", () => {
+  const { createPostBodySchema, listPostsQuerySchema, categories } = require("../src/modules/catalog/presentation/http/catalog.validation");
+
+  test("accepts Desert & Dunes category and Essaouira city for post creation and filtering", () => {
+    expect(categories).toContain("Desert & Dunes");
+
+    const created = createPostBodySchema.parse({
+      title: "Atlantic wind over Essaouira",
+      city: "Essaouira",
+      description: "Golden light across the coastal dunes.",
+      category: "Desert & Dunes",
+      tags: "dunes, essaouira",
+      isForSale: "false",
+      price: "0",
+      currency: "MAD",
+      licenseType: "personal",
+    });
+
+    expect(created).toMatchObject({
+      city: "Essaouira",
+      category: "Desert & Dunes",
+      tags: ["dunes", "essaouira"],
+    });
+
+    const query = listPostsQuerySchema.parse({
+      city: "Essaouira",
+      category: "Desert & Dunes",
+      sort: "mostLiked",
+    });
+
+    expect(query).toMatchObject({
+      city: "Essaouira",
+      category: "Desert & Dunes",
+      sort: "mostFavorited",
+    });
+  });
+});

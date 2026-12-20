@@ -1,119 +1,201 @@
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 18px;
+.masonry {
+    --masonry-gap: 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--masonry-gap);
     width: 100%;
 }
 
+.column {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--masonry-gap);
+}
+
+.item {
+    width: 100%;
+    min-width: 0;
+}
+
 .stateCard {
-    max-width: 680px;
-    margin: 2rem auto;
-    padding: 2rem;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(16, 33, 45, 0.08);
-    color: #10212d;
+    max-width: 520px;
+    margin: 3rem auto;
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    background: var(--ag-surface, #ffffff);
+    border: 1px solid var(--ag-border, rgba(15, 34, 51, 0.09));
+    color: var(--ag-ink, #0f2233);
     text-align: center;
-    box-shadow: 0 16px 36px rgba(16, 33, 45, 0.07);
+    box-shadow: var(--ag-shadow-sm, 0 2px 8px rgba(15, 34, 51, 0.06));
+}
+
+.stateIcon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 1rem;
+    border-radius: 16px;
+    background: var(--ag-bg-subtle, #f1ede6);
+    color: var(--ag-navy-900, #0f2233);
+    font-size: 1.6rem;
 }
 
 .stateTitle {
     margin: 0;
-    color: #10212d;
-    font-size: 1.35rem;
+    color: var(--ag-ink, #0f2233);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 .stateText {
     margin: 0.55rem auto 0;
-    max-width: 460px;
-    color: #65727c;
+    max-width: 380px;
+    color: var(--ag-ink-secondary, #4a5a68);
+    font-size: 0.95rem;
     line-height: 1.6;
 }
 
-.retryButton,
-.uploadLink {
-    display: inline-flex;
+.stateActions {
+    display: flex;
     justify-content: center;
-    margin-top: 1.1rem;
-    border: 0;
-    border-radius: 999px;
-    padding: 0.72rem 1.05rem;
-    background: #10212d;
-    color: #fff;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.4rem;
+}
+
+.primaryButton,
+.secondaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    border-radius: var(--ag-radius-pill, 999px);
+    font: inherit;
+    font-size: 0.9rem;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
+    transition: background var(--ag-duration-fast, 160ms) ease, transform var(--ag-duration-fast, 160ms) ease;
+}
+
+.primaryButton {
+    border: 0;
+    background: var(--ag-navy-900, #0f2233);
+    color: #ffffff;
+}
+
+.primaryButton:hover {
+    background: var(--ag-navy-800, #17324a);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.secondaryButton {
+    border: 1px solid var(--ag-border-strong, rgba(15, 34, 51, 0.18));
+    background: #ffffff;
+    color: var(--ag-ink, #0f2233);
+}
+
+.secondaryButton:hover {
+    background: var(--ag-bg-subtle, #f1ede6);
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible {
+    outline: none;
+    box-shadow: var(--ag-focus-ring, 0 0 0 3px rgba(15, 34, 51, 0.24));
 }
 
 .pagination {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 1rem;
-    margin-top: 2rem;
+    gap: 0.85rem;
+    margin-top: 2.5rem;
 }
 
 .pageButton {
-    border: 1px solid rgba(16, 33, 45, 0.1);
-    padding: 0.68rem 1rem;
-    border-radius: 999px;
-    background: #fff;
-    color: #10212d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--ag-border-strong, rgba(15, 34, 51, 0.18));
+    border-radius: var(--ag-radius-pill, 999px);
+    background: var(--ag-surface, #ffffff);
+    color: var(--ag-ink, #0f2233);
+    font: inherit;
+    font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
+    transition: background var(--ag-duration-fast, 160ms) ease, border-color var(--ag-duration-fast, 160ms) ease;
+}
+
+.pageButton:hover:not(:disabled) {
+    background: var(--ag-bg-subtle, #f1ede6);
 }
 
 .pageButton:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
-    background: #eef2f4;
+    opacity: 0.45;
+    background: var(--ag-surface-muted, #f4f1eb);
+}
+
+.pageButton:focus-visible {
+    outline: none;
+    box-shadow: var(--ag-focus-ring, 0 0 0 3px rgba(15, 34, 51, 0.24));
 }
 
 .pageInfo {
-    color: #4f5f6a;
+    color: var(--ag-ink-secondary, #4a5a68);
+    font-size: 0.88rem;
     font-weight: 600;
-}
-
-.skeletonGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 18px;
 }
 
 .skeletonCard {
     width: 100%;
-    padding: 0.65rem;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.8);
+    border-radius: var(--ag-radius-lg, 16px);
+    overflow: hidden;
+    background: var(--ag-surface, #ffffff);
+    box-shadow: var(--ag-shadow-xs, 0 1px 2px rgba(15, 34, 51, 0.05));
 }
 
 .skeletonImage,
 .skeletonLine,
 .skeletonLineShort {
-    background: linear-gradient(90deg, #ece7de 0%, #f7f4ee 50%, #ece7de 100%);
+    background: linear-gradient(90deg, #ede9e0 0%, #f7f4ee 50%, #ede9e0 100%);
     background-size: 220% 100%;
-    animation: pulse 1.4s ease-in-out infinite;
+    animation: shimmer 1.4s ease-in-out infinite;
 }
 
 .skeletonImage {
-    aspect-ratio: 3 / 4;
-    border-radius: 8px;
+    width: 100%;
+}
+
+.skeletonBody {
+    padding: 0.8rem 0.85rem 0.9rem;
 }
 
 .skeletonLine {
+    width: 82%;
     height: 0.85rem;
-    margin: 0.85rem 0 0;
     border-radius: 999px;
 }
 
 .skeletonLineShort {
-    width: 58%;
-    height: 0.75rem;
-    margin-top: 0.55rem;
+    width: 52%;
+    height: 0.72rem;
+    margin-top: 0.5rem;
     border-radius: 999px;
 }
 
-@keyframes pulse {
+@keyframes shimmer {
     0% {
         background-position: 100% 0;
     }
@@ -122,32 +204,13 @@
     }
 }
 
-@media only screen and (max-width: 1050px) {
-    .grid,
-    .skeletonGrid {
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    }
-}
-
-@media only screen and (max-width: 760px) {
-    .grid,
-    .skeletonGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.8rem;
+@media only screen and (max-width: 720px) {
+    .masonry {
+        --masonry-gap: 12px;
     }
 
     .pagination {
         flex-wrap: wrap;
-    }
-}
-
-@media only screen and (max-width: 480px) {
-    .grid,
-    .skeletonGrid {
-        grid-template-columns: 1fr;
-    }
-
-    .pagination {
-        gap: 0.65rem;
+        gap: 0.6rem;
     }
 }
