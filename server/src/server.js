@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const createApp = require("./app");
 const { env } = require("./config/env");
 const { connectDatabase, disconnectDatabase } = require("./config/database");
+const { cacheService } = require("./shared/cache");
 
 async function start() {
   try {
@@ -15,6 +16,7 @@ async function start() {
 
     server.on("error", async (error) => {
       console.error("HTTP server failed:", error.message);
+      await cacheService.disconnect();
       await disconnectDatabase();
       process.exit(1);
     });
@@ -22,6 +24,7 @@ async function start() {
     async function shutdown(signal) {
       console.log(`${signal} received. Shutting down.`);
       server.close(async () => {
+        await cacheService.disconnect();
         await disconnectDatabase();
         process.exit(0);
       });

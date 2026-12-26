@@ -1,10 +1,18 @@
 const AppError = require("../../../shared/errors/AppError");
+const {
+  FEED_CACHE_PREFIX,
+  FEED_CACHE_TTL_SECONDS,
+  POST_CACHE_TTL_SECONDS,
+  postCacheKey,
+  listPostsCacheKey,
+} = require("./cacheKeys");
 
 let postRepository;
 let mediaModule;
 let identityModule;
 let marketplaceModule;
 let getFeedConnectionQuery;
+let cacheService;
 
 function configureCatalogService(dependencies) {
   postRepository = dependencies.postRepository;
@@ -12,6 +20,40 @@ function configureCatalogService(dependencies) {
   identityModule = dependencies.identityModule;
   marketplaceModule = dependencies.marketplaceModule;
   getFeedConnectionQuery = dependencies.getFeedConnectionQuery;
+  cacheService = dependencies.cacheService || null;
+}
+
+async function invalidatePostCaches(postId) {
+  if (!cacheService) {
+    return;
+  }
+
+  const invalidations = [cacheService.delByPrefix(FEED_CACHE_PREFIX)];
+  if (postId) {
+    invalidations.push(cacheService.del(postCacheKey(postId)));
+  }
+  await Promise.all(invalidations);
+}
+
+async function findCachedPublicPost(postId) {
+  const key = postCacheKey(postId);
+  if (cacheService) {
+    const cached = await cacheService.get(key);
+    if (cached) {
+      return cached;
+    }
+  }
+
+  const post = await postRepository.findPublicById(postId);
+  if (!post) {
+    return null;
+  }
+
+  const sanitized = sanitizePost(post);
+  if (cacheService) {
+    await cacheService.set(key, sanitized, POST_CACHE_TTL_SECONDS);
+  }
+  return sanitized;
 }
 
 function escapeRegex(value) {
@@ -147,31 +189,45 @@ async function buildPostsQuery({ city, search, category, tags, creator, creatorI
 }
 
 async function listPosts({ city, search, category, tags, creator, creatorId, page = 1, limit = 12, sort = "newest", viewerId = "" }) {
-  const query = await buildPostsQuery({ city, search, category, tags, creator, creatorId });
-  const skip = (page - 1) * limit;
-  const sortMap = {
-    newest: { createdAt: -1 },
-    oldest: { createdAt: 1 },
-    mostFavorited: { heartCount: -1, createdAt: -1 },
-    mostSaved: { createdAt: -1 },
-  };
+  const cacheKey = listPostsCacheKey({ city, search, category, tags, creator, creatorId, page, limit, sort });
+  let cachedPage = cacheService ? await cacheService.get(cacheKey) : null;
 
-  const [posts, total] = await Promise.all([
-    postRepository.publicPostQuery(query).sort(sortMap[sort] || sortMap.newest).skip(skip).limit(limit),
-    postRepository.count(query),
-  ]);
+  if (!cachedPage) {
+    const query = await buildPostsQuery({ city, search, category, tags, creator, creatorId });
+    const skip = (page - 1) * limit;
+    const sortMap = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      mostFavorited: { heartCount: -1, createdAt: -1 },
+      mostSaved: { createdAt: -1 },
+    };
+
+    const [posts, total] = await Promise.all([
+      postRepository.publicPostQuery(query).sort(sortMap[sort] || sortMap.newest).skip(skip).limit(limit),
+      postRepository.count(query),
+    ]);
+
+    cachedPage = {
+      posts: posts.map(sanitizePost),
+      total,
+    };
+
+    if (cacheService) {
+      await cacheService.set(cacheKey, cachedPage, FEED_CACHE_TTL_SECONDS);
+    }
+  }
 
   return {
-    posts: await enrichPostsWithOwners(posts, viewerId),
+    posts: await enrichPostsWithOwners(cachedPage.posts, viewerId),
     page,
     limit,
-    total,
-    totalPages: Math.max(1, Math.ceil(total / limit)),
+    total: cachedPage.total,
+    totalPages: Math.max(1, Math.ceil(cachedPage.total / limit)),
   };
 }
 
 async function getPost(postId, viewerId = "") {
-  const post = await postRepository.findPublicById(postId);
+  const post = await findCachedPublicPost(postId);
   if (!post) {
     throw new AppError("Post not found", 404, "POST_NOT_FOUND");
   }
@@ -181,7 +237,7 @@ async function getPost(postId, viewerId = "") {
 }
 
 function getPostById(postId) {
-  return postRepository.findPublicById(postId);
+  return findCachedPublicPost(postId);
 }
 
 function getPrivatePostById(postId) {
@@ -192,8 +248,10 @@ function getPostsByIds(postIds) {
   return postRepository.publicPostQuery({ _id: { $in: postIds } });
 }
 
-function reconcilePostHeartCount(postId, heartCount) {
-  return postRepository.setHeartCount(postId, heartCount);
+async function reconcilePostHeartCount(postId, heartCount) {
+  const updated = await postRepository.setHeartCount(postId, heartCount);
+  await invalidatePostCaches(postId);
+  return updated;
 }
 
 async function getDownloadAssetMetadata(postId) {
@@ -242,6 +300,7 @@ async function createPost({ body, file, userId }) {
     });
 
     const [enriched] = await enrichPostsWithOwners([post]);
+    await invalidatePostCaches(post._id?.toString?.() || post.id);
     return enriched;
   } catch (error) {
     await Promise.all([
@@ -271,4 +330,5 @@ module.exports = {
   postExists,
   createPost,
   getFeedConnection,
+  invalidatePostCaches,
 };

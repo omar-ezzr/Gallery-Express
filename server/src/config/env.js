@@ -24,6 +24,13 @@ function validateEnv(rawEnv = process.env) {
   const graphqlMaxComplexity = Number.parseInt(rawEnv.GRAPHQL_MAX_COMPLEXITY || "200", 10);
   const graphqlDefaultPageSize = Number.parseInt(rawEnv.GRAPHQL_DEFAULT_PAGE_SIZE || "20", 10);
   const graphqlMaxPageSize = Number.parseInt(rawEnv.GRAPHQL_MAX_PAGE_SIZE || "50", 10);
+  const redisUrl = (rawEnv.REDIS_URL || "").trim();
+  const cacheEnabled = rawEnv.CACHE_ENABLED !== undefined
+    ? rawEnv.CACHE_ENABLED === "true"
+    : true;
+  const rateLimitEnabled = rawEnv.RATE_LIMIT_ENABLED !== undefined
+    ? rawEnv.RATE_LIMIT_ENABLED === "true"
+    : nodeEnv !== "test";
 
   if (!rawEnv.MONGO_URL) {
     throw new Error("MONGO_URL is required");
@@ -82,6 +89,9 @@ function validateEnv(rawEnv = process.env) {
     graphqlMaxComplexity,
     graphqlDefaultPageSize,
     graphqlMaxPageSize,
+    redisUrl,
+    cacheEnabled,
+    rateLimitEnabled,
   };
 }
 

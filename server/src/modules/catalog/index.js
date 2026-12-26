@@ -4,6 +4,7 @@ const identityModule = require("../identity");
 const catalogService = require("./application/catalog.service");
 const createGetFeedConnection = require("./application/queries/GetFeedConnection");
 const { encodeCursor, decodeCursor } = require("../../shared/presentation/graphql/pagination/cursor");
+const { cacheService } = require("../../shared/cache");
 const { env } = require("../../config/env");
 
 const marketplaceModule = {
@@ -17,12 +18,14 @@ catalogService.configureCatalogService({
   mediaModule,
   identityModule,
   marketplaceModule,
+  cacheService,
   getFeedConnectionQuery: createGetFeedConnection({
     postRepository,
     encodeCursor,
     decodeCursor,
     maxPageSize: env.graphqlMaxPageSize,
     defaultPageSize: env.graphqlDefaultPageSize,
+    cacheService,
   }),
 });
 
@@ -48,6 +51,7 @@ module.exports = {
   listPosts: catalogService.listPosts,
   getPost: catalogService.getPost,
   getFeedConnection: catalogService.getFeedConnection,
+  invalidatePostCaches: catalogService.invalidatePostCaches,
   enrichPostsWithOwners(posts, viewerId) {
     return catalogService.enrichPostsWithOwners(posts, viewerId);
   },

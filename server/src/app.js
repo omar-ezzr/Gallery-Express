@@ -9,6 +9,10 @@ const {
 const marketplaceRoutes = require("./modules/marketplace/presentation/http/marketplace.routes");
 const createGraphQLServer = require("./shared/presentation/graphql/createGraphQLServer");
 const { env } = require("./config/env");
+const {
+  graphqlRateLimiter,
+  uploadDownloadRateLimiter,
+} = require("./shared/middleware/rateLimiters");
 const notFoundMiddleware = require("./shared/middleware/notFoundMiddleware");
 const errorHandler = require("./shared/errors/errorHandler");
 
@@ -17,6 +21,7 @@ const REQUEST_BODY_LIMIT = "100kb";
 function createApp() {
   const app = express();
 
+  app.set("trust proxy", 1);
   app.set("case sensitive routing", true);
   app.use(createCorsMiddleware());
   app.use(express.json({ limit: REQUEST_BODY_LIMIT }));
@@ -26,12 +31,14 @@ function createApp() {
     res.json({ status: "ok" });
   });
 
+  app.use("/api/uploads/photos", uploadDownloadRateLimiter);
+  app.use("/api/downloads", uploadDownloadRateLimiter);
   app.use(identityRoutes);
   app.use(catalogRoutes);
   app.use(boardRoutes);
   app.use("/reactions", reactionRoutes);
   app.use(marketplaceRoutes);
-  app.use(env.graphqlPath, createGraphQLServer({
+  app.use(env.graphqlPath, graphqlRateLimiter, createGraphQLServer({
     modules: {
       identity: require("./modules/identity"),
       catalog: require("./modules/catalog"),

@@ -34,7 +34,8 @@ module.exports = {
     },
     post: async (_source, { id }, context) => {
       try {
-        return normalizePost(await context.modules.catalog.getPost(id, context.currentUser?.id || ""));
+        const post = await context.modules.catalog.getPostById(id);
+        return normalizePost(post);
       } catch (error) {
         if (error.statusCode === 404) {
           return null;

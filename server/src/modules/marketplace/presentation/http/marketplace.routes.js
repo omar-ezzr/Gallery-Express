@@ -2,6 +2,7 @@ const express = require("express");
 const validate = require("../../../../shared/validation/validate");
 const asyncHandler = require("../../../../shared/middleware/asyncHandler");
 const authMiddleware = require("../../../../shared/middleware/authMiddleware");
+const { uploadDownloadRateLimiter } = require("../../../../shared/middleware/rateLimiters");
 const marketplaceController = require("./marketplace.controller");
 const {
   manualPurchaseBodySchema,
@@ -21,6 +22,7 @@ router.get("/marketplace/sales/mine", authMiddleware, asyncHandler(marketplaceCo
 router.get(
   "/marketplace/download/:postId",
   authMiddleware,
+  uploadDownloadRateLimiter,
   validate({ params: downloadParamsSchema }),
   asyncHandler(marketplaceController.downloadOriginal)
 );
