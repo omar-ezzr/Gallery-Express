@@ -36,9 +36,10 @@ export function PostDownloadModal({ open, post, onClose }) {
     const navigate = useNavigate();
     const currentUserId = typeof window !== "undefined" ? localStorage.getItem("userID") || "" : "";
     const postOwnerId = post?.ownerId || post?.userID || post?.owner?._id || "";
-    const isOwner = currentUserId && currentUserId === postOwnerId;
-    const purchased = Boolean(post?.viewerHasPurchased);
-    const canDownloadOriginal = isOwner || purchased;
+    const isOwner = Boolean(currentUserId && currentUserId === postOwnerId);
+    const hasLicenceGrant = Boolean(post?.hasLicenceGrant || post?.viewerHasPurchased);
+    const canDownloadOriginal = isOwner || hasLicenceGrant;
+    const priceLabel = `${post?.price || 0} ${post?.currency || "MAD"}`;
 
     useEffect(() => {
         if (!open) {
@@ -148,17 +149,30 @@ export function PostDownloadModal({ open, post, onClose }) {
         }
     }
 
-    function buyFullResolution() {
+    async function startOriginalCheckout() {
         if (isWorking) {
             return;
         }
 
         if (!hasAuthToken()) {
-            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}#marketplace`)}`);
+            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}`)}`);
             return;
         }
 
-        navigate(`/posts/${post._id}#marketplace`);
+        try {
+            setIsWorking(true);
+            setErrorMessage("");
+            const response = await apiClient.post("/marketplace/checkout", {
+                postId: post._id,
+            });
+            const checkoutUrl = response?.data?.checkoutUrl || `/checkout/${response?.data?.orderId}`;
+            onClose();
+            navigate(checkoutUrl);
+        } catch (error) {
+            setErrorMessage(getApiError(error, "Unable to start checkout. Please try again."));
+        } finally {
+            setIsWorking(false);
+        }
     }
 
     return (
@@ -179,13 +193,17 @@ export function PostDownloadModal({ open, post, onClose }) {
                     </button>
                 </div>
 
-                {post.isForSale ? (
+                {canDownloadOriginal ? (
                     <p className={style.message}>
-                        You can download the public preview now. The original full-resolution photo is available for {post.price || 0} {post.currency || "MAD"}.
+                        You have access to the full-resolution original. Download the watermarked preview or the unlocked original file below.
+                    </p>
+                ) : post.isForSale ? (
+                    <p className={style.message}>
+                        Download the watermarked preview for free now, or purchase the unwatermarked full-resolution original for {priceLabel}.
                     </p>
                 ) : (
                     <p className={style.message}>
-                        You can download the public preview now. The original is not currently available for purchase.
+                        You can download the public watermarked preview now. The original is not currently available for purchase.
                     </p>
                 )}
 
@@ -203,8 +221,8 @@ export function PostDownloadModal({ open, post, onClose }) {
                             Download original
                         </button>
                     ) : post.isForSale ? (
-                        <button type="button" className={style.primaryButton} onClick={buyFullResolution} disabled={isWorking}>
-                            Buy full resolution
+                        <button type="button" className={style.primaryButton} onClick={startOriginalCheckout} disabled={isWorking}>
+                            {isWorking ? "Redirecting..." : `Buy original (${priceLabel})`}
                         </button>
                     ) : null}
                 </div>

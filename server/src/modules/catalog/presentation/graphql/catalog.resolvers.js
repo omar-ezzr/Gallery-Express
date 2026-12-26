@@ -19,7 +19,13 @@ function normalizePost(post) {
 module.exports = {
   Query: {
     feed: async (_source, { input }, context) => {
-      const connection = await context.modules.catalog.getFeedConnection(input);
+      const excludeOwnerIds = context.currentUser?.id && context.modules.social?.getBlockedUserIds
+        ? await context.modules.social.getBlockedUserIds(context.currentUser.id)
+        : [];
+      const connection = await context.modules.catalog.getFeedConnection({
+        ...input,
+        excludeOwnerIds,
+      });
       return {
         edges: connection.items.map((post) => {
           const node = normalizePost(post);

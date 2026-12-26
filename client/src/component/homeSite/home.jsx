@@ -32,7 +32,7 @@ export function Home() {
                             gallery built for sharing beautiful places.
                         </p>
                         <div className="heroActions">
-                            <Link to="/ExploreContry" className="Homebutton">Explore the gallery</Link>
+                            <Link to="/explore" className="Homebutton">Explore the gallery</Link>
                             <Link to="/create" className="ghostButton">Share a photo</Link>
                         </div>
                         <div className="heroHighlights">

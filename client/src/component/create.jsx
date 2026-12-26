@@ -202,7 +202,7 @@ function Create() {
             setPrice("");
             setCurrency("MAD");
             setLicenseType("personal");
-            navigate("/ExploreContry");
+            navigate("/explore");
         } catch (error) {
             setErrorMessage(getApiError(error, "Post creation failed"));
         } finally {
@@ -218,13 +218,13 @@ function Create() {
 
             <main className={style.main}>
                 <header className={style.header}>
-                    <Link className={style.backLink} to="/ExploreContry">
+                    <Link className={style.backLink} to="/explore">
                         <i className="bx bx-arrow-back" aria-hidden="true"></i>
                         <span>Back to Explore</span>
                     </Link>
                     <h1 className={style.title}>Share a photograph</h1>
                     <p className={style.subtitle}>
-                        Publish a moment from Morocco to the Atlas Gallery community.
+                        Publish a moment from Morocco to the SanpGallery community.
                     </p>
                 </header>
 
@@ -516,7 +516,7 @@ function Create() {
                             </div>
 
                             <div className={style.actions}>
-                                <Link className={style.cancelLink} to="/ExploreContry">
+                                <Link className={style.cancelLink} to="/explore">
                                     Cancel
                                 </Link>
                                 <button

@@ -84,8 +84,9 @@ const PostSchema = new Schema({
   },
   status: {
     type: String,
-    enum: ["draft", "published", "rejected"],
+    enum: ["draft", "published", "hidden", "taken_down", "rejected"],
     default: "published",
+    index: true,
   },
 }, {
   timestamps: true,

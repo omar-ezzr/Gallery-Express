@@ -31,6 +31,11 @@ function validateEnv(rawEnv = process.env) {
   const rateLimitEnabled = rawEnv.RATE_LIMIT_ENABLED !== undefined
     ? rawEnv.RATE_LIMIT_ENABLED === "true"
     : nodeEnv !== "test";
+  const paymentProvider = (rawEnv.PAYMENT_PROVIDER || "mock").trim().toLowerCase();
+  const paymentWebhookSecret = rawEnv.PAYMENT_WEBHOOK_SECRET || jwtSecret;
+  const stripeSecretKey = (rawEnv.STRIPE_SECRET_KEY || "").trim();
+  const stripeWebhookSecret = (rawEnv.STRIPE_WEBHOOK_SECRET || paymentWebhookSecret).trim();
+  const platformCommissionBps = Number.parseInt(rawEnv.PLATFORM_COMMISSION_BPS || "1500", 10);
 
   if (!rawEnv.MONGO_URL) {
     throw new Error("MONGO_URL is required");
@@ -92,6 +97,13 @@ function validateEnv(rawEnv = process.env) {
     redisUrl,
     cacheEnabled,
     rateLimitEnabled,
+    paymentProvider,
+    paymentWebhookSecret,
+    stripeSecretKey,
+    stripeWebhookSecret,
+    platformCommissionBps: Number.isInteger(platformCommissionBps) && platformCommissionBps >= 0 && platformCommissionBps <= 10000
+      ? platformCommissionBps
+      : 1500,
   };
 }
 

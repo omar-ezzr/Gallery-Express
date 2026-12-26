@@ -18,6 +18,8 @@ export function PostDetail() {
     const [selectedDownloadPost, setSelectedDownloadPost] = useState(null);
     const [reactionUpdating, setReactionUpdating] = useState(false);
     const [heartPopKey, setHeartPopKey] = useState(0);
+    const [safetyMessage, setSafetyMessage] = useState("");
+    const [safetyBusy, setSafetyBusy] = useState(false);
 
     useEffect(() => {
         let ignore = false;
@@ -83,6 +85,40 @@ export function PostDetail() {
         }
     }
 
+    async function handleReportPost() {
+        try {
+            setSafetyBusy(true);
+            setSafetyMessage("");
+            await apiClient.post("/reports", {
+                targetType: "post",
+                targetId: post._id,
+                reason: "inappropriate",
+            });
+            setSafetyMessage("Report submitted for moderation review.");
+        } catch (error) {
+            setSafetyMessage(getApiError(error, "Sign in to report this post."));
+        } finally {
+            setSafetyBusy(false);
+        }
+    }
+
+    async function handleBlockOwner() {
+        const ownerId = post?.owner?._id || post?.ownerId;
+        if (!ownerId) {
+            return;
+        }
+        try {
+            setSafetyBusy(true);
+            setSafetyMessage("");
+            await apiClient.post(`/blocks/${ownerId}`);
+            setSafetyMessage("User blocked. Their posts will be hidden from your feed.");
+        } catch (error) {
+            setSafetyMessage(getApiError(error, "Unable to block user."));
+        } finally {
+            setSafetyBusy(false);
+        }
+    }
+
     return (
         <div className={style.page}>
             <div className={style.nav}>
@@ -90,7 +126,7 @@ export function PostDetail() {
             </div>
 
             <div className={style.container}>
-                <Link className={style.backLink} to="/ExploreContry">Back to Explore</Link>
+                <Link className={style.backLink} to="/explore">Back to Explore</Link>
 
                 {loading ? <div className={style.stateCard}>Loading post...</div> : null}
                 {!loading && errorMessage ? <div className={style.stateCard}>{errorMessage}</div> : null}
@@ -169,7 +205,16 @@ export function PostDetail() {
                                             aria-hidden="true"
                                         ></i> {post.heartCount ?? post.Heart ?? 0}
                                     </button>
+                                    <button type="button" className={style.reactionButton} disabled={safetyBusy} onClick={handleReportPost}>
+                                        Report
+                                    </button>
+                                    {post.owner?._id ? (
+                                        <button type="button" className={style.reactionButton} disabled={safetyBusy} onClick={handleBlockOwner}>
+                                            Block user
+                                        </button>
+                                    ) : null}
                                 </div>
+                                {safetyMessage ? <p className={style.location} role="status">{safetyMessage}</p> : null}
                             </aside>
                         </div>
 

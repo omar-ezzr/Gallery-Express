@@ -33,6 +33,22 @@ const OrderSchema = new Schema({
     required: true,
     min: 0,
   },
+  platformCommissionMinor: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  sellerNetMinor: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  payoutStatus: {
+    type: String,
+    enum: ["pending", "eligible", "paid", "reversed"],
+    default: "pending",
+    index: true,
+  },
   currency: {
     type: String,
     required: true,

@@ -6,7 +6,7 @@ import style from "./nav.module.css";
 
 function isExplorePath(pathname) {
     return (
-        pathname.startsWith("/Explore")
+        pathname.toLowerCase().startsWith("/explore")
         || pathname.startsWith("/posts")
     );
 }
@@ -108,17 +108,17 @@ export function Nav() {
     return (
         <header className={style.navbar}>
             <div className={style.barRow}>
-                <Link className={style.brand} to="/" aria-label="Atlas Gallery home">
+                <Link className={style.brand} to="/" aria-label="SanpGallery home">
                     <span className={style.brandMark} aria-hidden="true">
                         <i className="bx bx-aperture"></i>
                     </span>
-                    <span className={style.brandText}>Atlas Gallery</span>
+                    <span className={style.brandText}>SanpGallery</span>
                 </Link>
 
                 <nav className={style.primaryNav} aria-label="Main navigation">
                     <Link
                         className={`${style.navLink} ${exploreActive ? style.navLinkActive : ""}`}
-                        to="/ExploreContry"
+                        to="/explore"
                         aria-current={exploreActive ? "page" : undefined}
                     >
                         Explore
@@ -258,7 +258,7 @@ export function Nav() {
                 <nav className={style.mobileDrawer} aria-label="Mobile navigation">
                     <Link
                         className={`${style.mobileNavLink} ${exploreActive ? style.mobileNavLinkActive : ""}`}
-                        to="/ExploreContry"
+                        to="/explore"
                         aria-current={exploreActive ? "page" : undefined}
                     >
                         <i className="bx bx-compass" aria-hidden="true"></i>

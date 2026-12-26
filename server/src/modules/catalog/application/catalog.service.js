@@ -139,8 +139,15 @@ async function enrichPostsWithOwners(posts, viewerId = "") {
   });
 }
 
-async function buildPostsQuery({ city, search, category, tags, creator, creatorId }) {
+async function buildPostsQuery({ city, search, category, tags, creator, creatorId, excludeOwnerIds = [] }) {
   const filters = [];
+
+  if (Array.isArray(excludeOwnerIds) && excludeOwnerIds.length) {
+    filters.push({
+      ownerId: { $nin: excludeOwnerIds },
+      userID: { $nin: excludeOwnerIds },
+    });
+  }
 
   if (city) {
     filters.push({ $or: [{ city }, { name: city }] });
@@ -189,11 +196,15 @@ async function buildPostsQuery({ city, search, category, tags, creator, creatorI
 }
 
 async function listPosts({ city, search, category, tags, creator, creatorId, page = 1, limit = 12, sort = "newest", viewerId = "" }) {
+  const excludeOwnerIds = viewerId
+    ? await require("../../social").getBlockedUserIds(viewerId)
+    : [];
+  const canUsePublicCache = excludeOwnerIds.length === 0;
   const cacheKey = listPostsCacheKey({ city, search, category, tags, creator, creatorId, page, limit, sort });
-  let cachedPage = cacheService ? await cacheService.get(cacheKey) : null;
+  let cachedPage = canUsePublicCache && cacheService ? await cacheService.get(cacheKey) : null;
 
   if (!cachedPage) {
-    const query = await buildPostsQuery({ city, search, category, tags, creator, creatorId });
+    const query = await buildPostsQuery({ city, search, category, tags, creator, creatorId, excludeOwnerIds });
     const skip = (page - 1) * limit;
     const sortMap = {
       newest: { createdAt: -1 },
@@ -212,7 +223,7 @@ async function listPosts({ city, search, category, tags, creator, creatorId, pag
       total,
     };
 
-    if (cacheService) {
+    if (canUsePublicCache && cacheService) {
       await cacheService.set(cacheKey, cachedPage, FEED_CACHE_TTL_SECONDS);
     }
   }
@@ -223,6 +234,32 @@ async function listPosts({ city, search, category, tags, creator, creatorId, pag
     limit,
     total: cachedPage.total,
     totalPages: Math.max(1, Math.ceil(cachedPage.total / limit)),
+  };
+}
+
+async function listPostsByOwnerIds({ ownerIds = [], page = 1, limit = 12, viewerId = "" }) {
+  if (!Array.isArray(ownerIds) || ownerIds.length === 0) {
+    return { posts: [], page, limit, total: 0, totalPages: 1 };
+  }
+
+  const query = {
+    $or: [
+      { ownerId: { $in: ownerIds } },
+      { userID: { $in: ownerIds.map(String) } },
+    ],
+  };
+  const skip = (page - 1) * limit;
+  const [posts, total] = await Promise.all([
+    postRepository.publicPostQuery(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    postRepository.count(query),
+  ]);
+
+  return {
+    posts: await enrichPostsWithOwners(posts, viewerId),
+    page,
+    limit,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
   };
 }
 
@@ -254,6 +291,15 @@ async function reconcilePostHeartCount(postId, heartCount) {
   return updated;
 }
 
+async function setPostModerationStatus(postId, status) {
+  const updated = await postRepository.setModerationStatus(postId, status);
+  if (!updated) {
+    throw new AppError("Post not found", 404, "POST_NOT_FOUND");
+  }
+  await invalidatePostCaches(postId);
+  return sanitizePost(updated);
+}
+
 async function getDownloadAssetMetadata(postId) {
   const post = await postRepository.findPrivateById(postId);
   if (!post) {
@@ -280,8 +326,10 @@ async function createPost({ body, file, userId }) {
   let originalFilePath;
 
   try {
-    previewImagePath = await mediaModule.savePublicPreview(file.buffer, file.originalname);
-    originalFilePath = await mediaModule.savePrivateOriginal(file.buffer, file.originalname);
+    ({ previewImagePath, originalFilePath } = await mediaModule.processAndSavePostAssets(
+      file.buffer,
+      file.originalname
+    ));
 
     const post = await postRepository.create({
       title: body.title,
@@ -303,10 +351,7 @@ async function createPost({ body, file, userId }) {
     await invalidatePostCaches(post._id?.toString?.() || post.id);
     return enriched;
   } catch (error) {
-    await Promise.all([
-      mediaModule.deletePublicPreview(previewImagePath),
-      mediaModule.deletePrivateOriginal(originalFilePath),
-    ]);
+    await mediaModule.deletePostAssets({ previewImagePath, originalFilePath });
     throw error;
   }
 }
@@ -320,12 +365,14 @@ module.exports = {
   sanitizePost,
   enrichPostsWithOwners,
   listPosts,
+  listPostsByOwnerIds,
   getPost,
   getPostById,
   getPrivatePostById,
   getPostsByIds,
   getPostOwnerId,
   reconcilePostHeartCount,
+  setPostModerationStatus,
   getDownloadAssetMetadata,
   postExists,
   createPost,

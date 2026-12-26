@@ -1,4 +1,7 @@
 const createOrderUseCase = require("./application/commands/CreateOrder");
+const createCheckoutSessionUseCase = require("./application/commands/CreateCheckoutSession");
+const completeOrderPaymentUseCase = require("./application/commands/CompleteOrderPayment");
+const handlePaymentWebhookEventUseCase = require("./application/commands/HandlePaymentWebhookEvent");
 const markOrderPaymentProcessing = require("./application/commands/MarkOrderPaymentProcessing");
 const confirmOrderPaymentUseCase = require("./application/commands/ConfirmOrderPayment");
 const grantLicenceUseCase = require("./application/commands/GrantLicence");
@@ -8,8 +11,10 @@ const recordDownloadUseCase = require("./application/commands/RecordDownload");
 const getBuyerOrdersUseCase = require("./application/queries/GetBuyerOrders");
 const getSellerOrdersUseCase = require("./application/queries/GetSellerOrders");
 const getOrderById = require("./application/queries/GetOrderById");
+const getBuyerOrderSummaryUseCase = require("./application/queries/GetBuyerOrderSummary");
+const getOrderInvoiceUseCase = require("./application/queries/GetOrderInvoice");
 const authorizeOriginalDownloadUseCase = require("./application/queries/AuthorizeOriginalDownload");
-const { licenceGrantRepository } = require("./application/dependencies");
+const { licenceGrantRepository, paymentGateway, getPaymentGateway } = require("./application/dependencies");
 
 async function createOrder(input) {
   return createOrderUseCase(input);
@@ -56,14 +61,26 @@ async function getLicenceGrantsByOrderIds(orderIds) {
   return licenceGrantRepository.findByOrderIds(orderIds);
 }
 
+function verifyPaymentWebhook(input) {
+  return paymentGateway.verifyWebhookSignature(input);
+}
+
 module.exports = {
   createOrder,
+  createCheckoutSession: createCheckoutSessionUseCase,
+  completeOrderPayment: completeOrderPaymentUseCase,
+  handlePaymentWebhookEvent: handlePaymentWebhookEventUseCase,
+  verifyPaymentWebhook,
+  paymentGateway,
+  getPaymentGateway,
   markOrderPaymentProcessing,
   confirmPayment,
   grantLicence,
   getBuyerOrders,
   getSellerOrders,
   getOrderById,
+  getBuyerOrderSummary: getBuyerOrderSummaryUseCase,
+  getOrderInvoice: getOrderInvoiceUseCase,
   authorizeOriginalDownload,
   recordDownload,
   refundOrder,

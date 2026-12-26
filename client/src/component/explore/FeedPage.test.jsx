@@ -25,7 +25,7 @@ beforeEach(() => {
     });
 });
 
-function renderExplore(initialEntries = ["/ExploreContry"]) {
+function renderExplore(initialEntries = ["/explore"]) {
     return render(
         <CookiesProvider>
             <MemoryRouter initialEntries={initialEntries}>

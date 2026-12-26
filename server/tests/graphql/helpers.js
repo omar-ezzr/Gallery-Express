@@ -2,7 +2,10 @@ const { MongoMemoryServer } = require("mongodb-memory-server");
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 
-const pngBuffer = Buffer.from("89504e470d0a1a0a", "hex");
+const pngBuffer = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFElEQVQYlWNwaDiABzGMSjdgCRYApnyWAXPMulQAAAAASUVORK5CYII=",
+  "base64"
+);
 
 async function createTestApp() {
   jest.resetModules();

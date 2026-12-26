@@ -12,7 +12,10 @@ let app;
 let mongoServer;
 let mongoose;
 
-const pngBuffer = Buffer.from("89504e470d0a1a0a", "hex");
+const pngBuffer = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFElEQVQYlWNwaDiABzGMSjdgCRYApnyWAXPMulQAAAAASUVORK5CYII=",
+  "base64"
+);
 
 jest.setTimeout(30000);
 

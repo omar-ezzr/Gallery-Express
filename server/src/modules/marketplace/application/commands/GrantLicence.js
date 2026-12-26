@@ -10,15 +10,23 @@ async function grantLicence(orderId, grantedAt = new Date()) {
 
   let licenceGrant = await licenceGrantRepository.findByOrderId(order.id);
   if (!licenceGrant) {
-    licenceGrant = await licenceGrantRepository.create(new LicenceGrant({
-      orderId: order.id,
-      buyerId: order.buyerId,
-      sellerId: order.sellerId,
-      postId: order.postId,
-      licenceType: order.licenceType,
-      status: "active",
-      grantedAt,
-    }));
+    try {
+      licenceGrant = await licenceGrantRepository.create(new LicenceGrant({
+        orderId: order.id,
+        buyerId: order.buyerId,
+        sellerId: order.sellerId,
+        postId: order.postId,
+        licenceType: order.licenceType,
+        status: "active",
+        grantedAt,
+      }));
+    } catch (error) {
+      if (error.code === 11000) {
+        licenceGrant = await licenceGrantRepository.findByOrderId(order.id);
+      } else {
+        throw error;
+      }
+    }
   }
 
   if (order.status === "paid") {

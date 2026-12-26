@@ -50,7 +50,7 @@ export function MySales() {
             <div className={style.container}>
                 <div className={style.header}>
                     <h1 className={style.title}>My Sales</h1>
-                    <Link className={style.backLink} to="/ExploreContry">Back to Explore</Link>
+                    <Link className={style.backLink} to="/explore">Back to Explore</Link>
                 </div>
 
                 {loading ? <div className={style.stateCard}>Loading sales...</div> : null}
@@ -68,9 +68,14 @@ export function MySales() {
                             <div className={style.listContent}>
                                 <h2 className={style.listTitle}>{sale.post?.name || "Deleted post"}</h2>
                                 <p className={style.listMeta}>
-                                    Sold for {sale.amount} {sale.currency} / {sale.licenseType}
+                                    Gross: {sale.amount} {sale.currency} / {sale.licenseType}
                                 </p>
-                                <p className={style.listMeta}>Status: {sale.status}</p>
+                                <p className={style.listMeta}>
+                                    Platform fee: {sale.platformCommission ?? 0} {sale.currency} | Net payout: <strong>{sale.sellerNet ?? sale.amount} {sale.currency}</strong>
+                                </p>
+                                <p className={style.listMeta}>
+                                    Order status: {sale.status} | Payout status: {sale.payoutStatus || "pending"}
+                                </p>
                             </div>
                         </article>
                     ))}

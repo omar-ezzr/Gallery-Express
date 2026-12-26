@@ -15,6 +15,8 @@ function createGetFeedConnection({
     );
     const after = input.after ? decodeCursor(input.after) : null;
     const tags = Array.isArray(input.tags) ? input.tags : [];
+    const excludeOwnerIds = Array.isArray(input.excludeOwnerIds) ? input.excludeOwnerIds : [];
+    const canUsePublicCache = excludeOwnerIds.length === 0;
 
     const cacheKey = feedCacheKey({
       first,
@@ -25,7 +27,7 @@ function createGetFeedConnection({
       tags,
     });
 
-    if (cacheService) {
+    if (canUsePublicCache && cacheService) {
       const cached = await cacheService.get(cacheKey);
       if (cached) {
         return cached;
@@ -39,6 +41,7 @@ function createGetFeedConnection({
       search: input.search,
       ownerId: input.ownerId,
       tags,
+      excludeOwnerIds,
     });
 
     const items = result.items;
@@ -56,7 +59,7 @@ function createGetFeedConnection({
       totalCount: result.totalCount,
     };
 
-    if (cacheService) {
+    if (canUsePublicCache && cacheService) {
       await cacheService.set(cacheKey, connection, FEED_CACHE_TTL_SECONDS);
     }
 

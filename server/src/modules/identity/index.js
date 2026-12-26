@@ -21,6 +21,8 @@ function sanitizeUser(user) {
   return {
     _id: data._id?.toString?.() || data._id,
     username: data.username || "",
+    role: data.role || "user",
+    accountStatus: data.accountStatus || "active",
     displayName: data.displayName || "",
     avatarUrl: data.avatarUrl || "",
     instagramUsername: data.instagramUsername || "",
@@ -80,12 +82,25 @@ const getPublicProfile = createGetPublicProfile({
       return require("../catalog").listPosts(input);
     },
   },
+  socialApi: {
+    getFollowStats(userId, viewerId) {
+      return require("../social").getFollowStats(userId, viewerId);
+    },
+  },
 });
 
 const updateMyProfile = createUpdateMyProfile({
   userRepository,
   sanitizeUser,
 });
+
+async function setAccountStatus(userId, accountStatus) {
+  return userRepository.updateProfile(userId, { accountStatus });
+}
+
+async function setUserRole(userId, role) {
+  return userRepository.updateProfile(userId, { role });
+}
 
 module.exports = {
   registerUser,
@@ -96,6 +111,8 @@ module.exports = {
   getUserById,
   getUsersByUsernameSearch,
   userExists,
+  setAccountStatus,
+  setUserRole,
   normalizeInstagramUsername,
   sanitizeUser,
 };

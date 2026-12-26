@@ -4,7 +4,7 @@ import apiClient, { getApiError, hasAuthToken } from "../../api/client";
 import style from "./marketplace.module.css";
 
 export function MarketplaceActions({ post, initialPurchased = false }) {
-    const [purchased, setPurchased] = useState(Boolean(initialPurchased));
+    const [purchased, setPurchased] = useState(Boolean(initialPurchased || post?.viewerHasPurchased || post?.hasLicenceGrant));
     const [message, setMessage] = useState("");
     const [isWorking, setIsWorking] = useState(false);
     const [currentUserId, setCurrentUserId] = useState("");
@@ -14,13 +14,18 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
         setCurrentUserId(localStorage.getItem("userID") || "");
     }, []);
 
+    useEffect(() => {
+        setPurchased(Boolean(initialPurchased || post?.viewerHasPurchased || post?.hasLicenceGrant));
+    }, [initialPurchased, post?.viewerHasPurchased, post?.hasLicenceGrant]);
+
     if (!post?.isForSale) {
         return null;
     }
 
     const postOwnerId = post.ownerId || post.userID || post.owner?._id || "";
-    const isOwner = currentUserId === postOwnerId;
+    const isOwner = Boolean(currentUserId && currentUserId === postOwnerId);
     const canDownload = isOwner || purchased;
+    const priceLabel = `${post.price || 0} ${post.currency || "MAD"}`;
 
     async function buyOriginal() {
         if (isWorking) {
@@ -28,18 +33,18 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
         }
 
         if (!hasAuthToken()) {
-            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}#marketplace`)}`);
+            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}`)}`);
             return;
         }
 
         try {
             setIsWorking(true);
             setMessage("");
-            await apiClient.post("/marketplace/purchases/manual", { postId: post._id });
-            setPurchased(true);
-            setMessage("Purchase completed.");
+            const response = await apiClient.post("/marketplace/checkout", { postId: post._id });
+            const checkoutUrl = response?.data?.checkoutUrl || `/checkout/${response?.data?.orderId}`;
+            navigate(checkoutUrl);
         } catch (error) {
-            setMessage(getApiError(error, "Purchase failed"));
+            setMessage(getApiError(error, "Unable to start checkout"));
         } finally {
             setIsWorking(false);
         }
@@ -51,7 +56,7 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
         }
 
         if (!hasAuthToken()) {
-            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}#marketplace`)}`);
+            navigate(`/Login?redirect=${encodeURIComponent(`/posts/${post._id}`)}`);
             return;
         }
 
@@ -79,13 +84,13 @@ export function MarketplaceActions({ post, initialPurchased = false }) {
     return (
         <div className={style.marketplace}>
             <p className={style.price}>
-                Original: {post.price || 0} {post.currency || "MAD"} / {post.licenseType || "personal"}
+                Original: {priceLabel} / {post.licenseType || "personal"}
             </p>
 
             <div className={style.actions}>
                 {!canDownload ? (
                     <button type="button" className={style.primaryButton} onClick={buyOriginal} disabled={isWorking}>
-                        Buy original
+                        {isWorking ? "Starting checkout..." : `Buy original (${priceLabel})`}
                     </button>
                 ) : null}
 

@@ -32,6 +32,42 @@ async function createManualPurchase(req, res) {
   return res.status(result.existing ? 200 : 201).json(order);
 }
 
+async function handleProviderPaymentWebhook(req, res) {
+  const provider = req.params.provider;
+  const signature = req.headers["stripe-signature"]
+    || req.headers["x-payment-signature"]
+    || req.headers["x-webhook-signature"]
+    || "";
+
+  const result = await marketplaceModule.handlePaymentWebhookEvent({
+    provider,
+    rawBody: req.rawBody || "",
+    payload: req.body,
+    signature,
+  });
+
+  return res.json(result);
+}
+
+async function refundOrder(req, res) {
+  const order = await marketplaceModule.refundOrder(req.params.orderId);
+  return res.json({
+    orderId: order.id,
+    status: "REFUNDED",
+    payoutStatus: order.payoutStatus,
+    refundedAt: order.refundedAt,
+  });
+}
+
+async function getOrderInvoice(req, res) {
+  const invoice = await marketplaceModule.getOrderInvoice({
+    orderId: req.params.orderId,
+    requesterId: req.user.id,
+    requesterRole: req.user.role || "user",
+  });
+  return res.json(invoice);
+}
+
 async function listMyPurchases(req, res) {
   const purchases = await marketplaceModule.getBuyerOrders(req.user.id);
   return res.json(purchases);
@@ -40,6 +76,63 @@ async function listMyPurchases(req, res) {
 async function listMySales(req, res) {
   const sales = await marketplaceModule.getSellerOrders(req.user.id);
   return res.json(sales);
+}
+
+async function createCheckout(req, res) {
+  const session = await marketplaceModule.createCheckoutSession({
+    buyerId: req.user.id,
+    postId: req.body.postId,
+    idempotencyKey: req.body.idempotencyKey,
+  });
+  return res.status(201).json(session);
+}
+
+async function getOrderSummary(req, res) {
+  const summary = await marketplaceModule.getBuyerOrderSummary({
+    orderId: req.params.orderId,
+    buyerId: req.user.id,
+  });
+  return res.json(summary);
+}
+
+async function confirmMockCheckoutPayment(req, res) {
+  if (env.paymentProvider !== "mock") {
+    throw new AppError("Route not found", 404, "MOCK_PAYMENT_DISABLED");
+  }
+
+  const result = await marketplaceModule.completeOrderPayment({
+    orderId: req.params.orderId,
+    buyerId: req.user.id,
+  });
+
+  return res.json({
+    ...result.summary,
+    licenceGrantId: result.licenceGrant.id,
+    alreadyPaid: result.alreadyPaid,
+  });
+}
+
+async function handlePaymentWebhook(req, res) {
+  const signature = req.headers["x-payment-signature"] || req.headers["x-webhook-signature"] || "";
+  const verification = marketplaceModule.verifyPaymentWebhook({
+    payload: req.body,
+    signature,
+  });
+
+  if (!verification.valid) {
+    throw new AppError("Invalid payment webhook signature", 401, "INVALID_WEBHOOK_SIGNATURE");
+  }
+
+  const result = await marketplaceModule.completeOrderPayment({
+    orderId: req.body.orderId,
+  });
+
+  return res.json({
+    received: true,
+    ...result.summary,
+    licenceGrantId: result.licenceGrant.id,
+    alreadyPaid: result.alreadyPaid,
+  });
 }
 
 async function downloadOriginal(req, res) {
@@ -56,6 +149,13 @@ async function downloadOriginal(req, res) {
 
 module.exports = {
   createManualPurchase,
+  createCheckout,
+  getOrderSummary,
+  confirmMockCheckoutPayment,
+  handlePaymentWebhook,
+  handleProviderPaymentWebhook,
+  refundOrder,
+  getOrderInvoice,
   listMyPurchases,
   listMySales,
   downloadOriginal,

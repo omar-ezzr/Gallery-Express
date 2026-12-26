@@ -51,7 +51,7 @@ export function MyPurchases() {
             <div className={style.container}>
                 <div className={style.header}>
                     <h1 className={style.title}>My Purchases</h1>
-                    <Link className={style.backLink} to="/ExploreContry">Back to Explore</Link>
+                    <Link className={style.backLink} to="/explore">Back to Explore</Link>
                 </div>
 
                 {loading ? <div className={style.stateCard}>Loading purchases...</div> : null}
@@ -69,9 +69,12 @@ export function MyPurchases() {
                             <div className={style.listContent}>
                                 <h2 className={style.listTitle}>{purchase.post?.name || "Deleted post"}</h2>
                                 <p className={style.listMeta}>
-                                    {purchase.amount} {purchase.currency} / {purchase.licenseType}
+                                    {purchase.amount} {purchase.currency} / {purchase.licenseType} (<Link to="/licence">Licence terms</Link>)
                                 </p>
-                                {purchase.post ? (
+                                {purchase.licenceTerms ? (
+                                    <p className={style.listMeta}>{purchase.licenceTerms}</p>
+                                ) : null}
+                                {purchase.post && purchase.status !== "refunded" ? (
                                     <MarketplaceActions post={{ ...purchase.post, isForSale: true }} initialPurchased />
                                 ) : null}
                             </div>

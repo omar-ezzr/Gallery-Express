@@ -48,7 +48,11 @@ module.exports = {
   reconcilePostHeartCount(postId, heartCount) {
     return catalogService.reconcilePostHeartCount(postId, heartCount);
   },
+  setPostModerationStatus(postId, status) {
+    return catalogService.setPostModerationStatus(postId, status);
+  },
   listPosts: catalogService.listPosts,
+  listPostsByOwnerIds: catalogService.listPostsByOwnerIds,
   getPost: catalogService.getPost,
   getFeedConnection: catalogService.getFeedConnection,
   invalidatePostCaches: catalogService.invalidatePostCaches,

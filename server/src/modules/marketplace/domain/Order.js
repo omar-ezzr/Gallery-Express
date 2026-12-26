@@ -19,6 +19,13 @@ class Order {
     this.sellerId = data.sellerId;
     this.postId = data.postId;
     this.amountMinor = data.amountMinor;
+    this.platformCommissionMinor = Number.isInteger(data.platformCommissionMinor)
+      ? data.platformCommissionMinor
+      : 0;
+    this.sellerNetMinor = Number.isInteger(data.sellerNetMinor)
+      ? data.sellerNetMinor
+      : Math.max(0, (data.amountMinor || 0) - this.platformCommissionMinor);
+    this.payoutStatus = data.payoutStatus || "pending";
     this.currency = data.currency;
     this.licenceType = data.licenceType;
     this.status = data.status || "pending";
@@ -39,12 +46,16 @@ class Order {
     this.status = nextStatus;
     if (nextStatus === "paid") {
       this.paidAt = date;
+      if (this.payoutStatus === "pending") {
+        this.payoutStatus = "eligible";
+      }
     }
     if (nextStatus === "cancelled") {
       this.cancelledAt = date;
     }
     if (nextStatus === "refunded") {
       this.refundedAt = date;
+      this.payoutStatus = "reversed";
     }
     return this;
   }

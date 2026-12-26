@@ -1,4 +1,5 @@
 const AppError = require("../../../../shared/errors/AppError");
+const { env } = require("../../../../config/env");
 const Money = require("../../domain/Money");
 const { Order } = require("../../domain/Order");
 const { orderRepository } = require("../dependencies");
@@ -30,11 +31,18 @@ async function createOrder({ buyerId, postId, paymentProvider = "development_man
   }
 
   const money = Money.fromMajor(post.price, post.currency || "MAD");
+  const commissionBps = Number.isInteger(env.platformCommissionBps) ? env.platformCommissionBps : 1500;
+  const platformCommissionMinor = Math.round((money.amountMinor * commissionBps) / 10000);
+  const sellerNetMinor = Math.max(0, money.amountMinor - platformCommissionMinor);
+
   const order = new Order({
     buyerId,
     sellerId: post.ownerId,
     postId,
     amountMinor: money.amountMinor,
+    platformCommissionMinor,
+    sellerNetMinor,
+    payoutStatus: "pending",
     currency: money.currency,
     licenceType: post.licenseType || "personal",
     status: "pending",

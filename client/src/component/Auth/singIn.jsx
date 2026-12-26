@@ -90,10 +90,10 @@ export function SingIn() {
 
             <main className={style.main}>
                 <div className={style.authCard}>
-                    <aside className={style.showcase} aria-label="Atlas Gallery overview">
+                    <aside className={style.showcase} aria-label="SanpGallery overview">
                         <div className={style.showcaseBadge}>
                             <i className="bx bx-aperture" aria-hidden="true"></i>
-                            <span>Atlas Gallery</span>
+                            <span>SanpGallery</span>
                         </div>
 
                         <div className={style.showcaseBody}>
@@ -123,7 +123,7 @@ export function SingIn() {
 
                     <section className={style.formPanel} aria-labelledby="login-heading">
                         <header className={style.formHeader}>
-                            <Link className={style.backLink} to="/ExploreContry">
+                            <Link className={style.backLink} to="/explore">
                                 <i className="bx bx-arrow-back" aria-hidden="true"></i>
                                 <span>Back to Explore</span>
                             </Link>
@@ -227,7 +227,7 @@ export function SingIn() {
                         </form>
 
                         <footer className={style.footer}>
-                            <span>New to Atlas Gallery?</span>
+                            <span>New to SanpGallery?</span>
                             <Link className={style.switchLink} to="/Register">
                                 Create an account
                             </Link>

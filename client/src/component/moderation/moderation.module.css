@@ -1,0 +1,146 @@
+.page {
+    min-height: 100vh;
+    background: var(--ag-bg, #f8f6f2);
+    color: var(--ag-ink, #0f2233);
+}
+
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(180deg, #10212d, #173346);
+}
+
+.container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 3rem;
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.tab,
+.tabActive {
+    border: 1px solid var(--ag-border-strong, rgba(15, 34, 51, 0.18));
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: #fff;
+    color: var(--ag-ink, #0f2233);
+}
+
+.tabActive {
+    background: var(--ag-navy-900, #0f2233);
+    color: #fff;
+    border-color: var(--ag-navy-900, #0f2233);
+}
+
+.list {
+    display: grid;
+    gap: 1rem;
+}
+
+.card,
+.stateCard {
+    padding: 1.25rem;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--ag-border, rgba(15, 34, 51, 0.09));
+    box-shadow: var(--ag-shadow-sm, 0 2px 8px rgba(15, 34, 51, 0.06));
+}
+
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--ag-accent-soft, rgba(196, 136, 50, 0.12));
+    color: var(--ag-accent, #c48832);
+}
+
+.meta {
+    margin: 0.45rem 0 0;
+    color: var(--ag-ink-secondary, #4a5a68);
+    font-size: 0.9rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+}
+
+.primaryButton,
+.dangerButton,
+.secondaryButton {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.5rem 0.95rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.primaryButton {
+    background: var(--ag-navy-900, #0f2233);
+    color: #fff;
+}
+
+.dangerButton {
+    background: var(--ag-danger, #d63b47);
+    color: #fff;
+}
+
+.secondaryButton {
+    background: var(--ag-surface-muted, #f4f1eb);
+    color: var(--ag-ink, #0f2233);
+}
+
+.errorBanner {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--ag-danger-soft, rgba(214, 59, 71, 0.1));
+    color: var(--ag-danger, #d63b47);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.statusBanner {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(20, 125, 76, 0.1);
+    color: #105e3a;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}

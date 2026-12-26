@@ -30,7 +30,7 @@ function renderCreate() {
             <MemoryRouter initialEntries={["/create"]}>
                 <Routes>
                     <Route path="/create" element={<Create />} />
-                    <Route path="/ExploreContry" element={<div>Explore Feed</div>} />
+                    <Route path="/explore" element={<div>Explore Feed</div>} />
                     <Route path="/Login" element={<div>Login Page</div>} />
                 </Routes>
             </MemoryRouter>

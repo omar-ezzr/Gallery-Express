@@ -1,12 +1,30 @@
 const Post = require("./PostModel");
 const PostMapper = require("./PostMapper");
 
+const HIDDEN_STATUSES = ["draft", "hidden", "taken_down", "rejected"];
+
 function publicPostQuery(query = {}) {
-  return Post.find(query).select("-originalFilePath");
+  return Post.find({
+    $and: [
+      query,
+      { status: { $nin: HIDDEN_STATUSES } },
+    ],
+  }).select("-originalFilePath");
 }
 
 function findPublicById(postId) {
-  return Post.findById(postId).select("-originalFilePath");
+  return Post.findOne({
+    _id: postId,
+    status: { $nin: HIDDEN_STATUSES },
+  }).select("-originalFilePath");
+}
+
+function setModerationStatus(postId, status) {
+  return Post.findByIdAndUpdate(
+    postId,
+    { $set: { status } },
+    { new: true, runValidators: true }
+  ).select("-originalFilePath");
 }
 
 function findPrivateById(postId) {
@@ -14,7 +32,12 @@ function findPrivateById(postId) {
 }
 
 function count(query = {}) {
-  return Post.countDocuments(query);
+  return Post.countDocuments({
+    $and: [
+      query,
+      { status: { $nin: HIDDEN_STATUSES } },
+    ],
+  });
 }
 
 function create(data) {
@@ -43,8 +66,8 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function buildFeedQuery({ after, city, search, ownerId, tags = [] }) {
-  const filters = [];
+function buildFeedQuery({ after, city, search, ownerId, tags = [], excludeOwnerIds = [] }) {
+  const filters = [{ status: { $nin: HIDDEN_STATUSES } }];
 
   if (city) {
     filters.push({ city });
@@ -52,6 +75,10 @@ function buildFeedQuery({ after, city, search, ownerId, tags = [] }) {
 
   if (ownerId) {
     filters.push({ ownerId });
+  }
+
+  if (Array.isArray(excludeOwnerIds) && excludeOwnerIds.length) {
+    filters.push({ ownerId: { $nin: excludeOwnerIds } });
   }
 
   if (tags.length) {
@@ -87,9 +114,9 @@ function buildFeedQuery({ after, city, search, ownerId, tags = [] }) {
   return filters.length === 1 ? filters[0] : { $and: filters };
 }
 
-async function findFeedConnection({ first, after, city, search, ownerId, tags }) {
-  const query = buildFeedQuery({ after, city, search, ownerId, tags });
-  const totalQuery = buildFeedQuery({ city, search, ownerId, tags });
+async function findFeedConnection({ first, after, city, search, ownerId, tags, excludeOwnerIds = [] }) {
+  const query = buildFeedQuery({ after, city, search, ownerId, tags, excludeOwnerIds });
+  const totalQuery = buildFeedQuery({ city, search, ownerId, tags, excludeOwnerIds });
 
   const [documents, totalCount] = await Promise.all([
     Post.find(query)
@@ -114,5 +141,6 @@ module.exports = {
   create,
   aggregatePublic,
   setHeartCount,
+  setModerationStatus,
   findFeedConnection,
 };

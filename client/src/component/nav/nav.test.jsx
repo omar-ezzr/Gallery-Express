@@ -24,7 +24,7 @@ test("logout from profile dropdown removes the auth token cookie and user id", a
 
     render(
         <CookiesProvider>
-            <MemoryRouter initialEntries={["/ExploreContry"]}>
+            <MemoryRouter initialEntries={["/explore"]}>
                 <Nav />
             </MemoryRouter>
         </CookiesProvider>

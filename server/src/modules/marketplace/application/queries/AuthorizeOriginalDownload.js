@@ -8,6 +8,10 @@ function idsEqual(left, right) {
 }
 
 async function authorizeOriginalDownload({ postId, userId }) {
+  if (!userId) {
+    throw new AppError("Authorization token is required", 401, "AUTH_TOKEN_REQUIRED");
+  }
+
   const post = await catalogModule.getDownloadAssetMetadata(postId);
   if (!post) {
     throw new AppError("Post not found", 404, "POST_NOT_FOUND");
